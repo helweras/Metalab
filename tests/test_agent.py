@@ -9,13 +9,19 @@ from metalab.build import Build
 class TestAgent:
     def test_create_agent(self):
         """Проверяет создание агента."""
-        agent = Agent(Build(damage=6, health=5))
+        agent = Agent(Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        }))
 
         assert isinstance(agent, Agent)
 
     def test_state(self):
         """Проверяет начальные характеристики агента."""
-        agent = Agent(Build(damage=4, health=6))
+        agent = Agent(Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        }))
 
         assert agent.snapshot.attributes[Attribute.HEALTH] == 6
         assert agent.snapshot.attributes[Attribute.DAMAGE] == 4
@@ -26,15 +32,18 @@ class TestAgent:
             (-1, True),
             (-2, True),
             (-3, True),
-            (-4, False),
-            (-5, False),
+            (-6, False),
+            (-7, False),
             (1, True),
             (0, True),
         ],
     )
     def test_is_alive(self, health_change, is_alive):
         """Проверяет состояние жизни агента после изменения здоровья."""
-        agent = Agent(Build(damage=6, health=4))
+        agent = Agent(Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        }))
 
         agent.apply_action_result(ActionResult(Attribute.HEALTH, health_change))
 
@@ -46,7 +55,10 @@ class TestAgent:
     )
     def test_apply_action_result(self, health_change, expected_health):
         """Проверяет изменение здоровья с учетом максимального значения."""
-        agent = Agent(Build(damage=4, health=6))
+        agent = Agent(Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        }))
 
         agent.apply_action_result(ActionResult(Attribute.HEALTH, health_change))
 
@@ -54,13 +66,16 @@ class TestAgent:
 
     def test_build_is_immutable(self):
         """Проверяет, что изменение состояния агента не меняет его сборку."""
-        build = Build(damage=4, health=6)
+        build = Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        })
         agent = Agent(build)
 
         agent.apply_action_result(ActionResult(Attribute.HEALTH, -5))
 
-        assert agent.build.health == 6
-        assert agent.build.damage == 4
+        assert agent.build.attributes[Attribute.HEALTH] == 6
+        assert agent.build.attributes[Attribute.DAMAGE] == 4
 
     @pytest.mark.parametrize(
         ("damage", "healing", "expected_health"),
@@ -74,7 +89,10 @@ class TestAgent:
         self, damage, healing, expected_health
     ):
         """Проверяет последовательное получение урона и лечение."""
-        agent = Agent(Build(damage=4, health=6))
+        agent = Agent(Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        }))
 
         agent.apply_action_result(ActionResult(Attribute.HEALTH, -damage))
         agent.apply_action_result(ActionResult(Attribute.HEALTH, healing))
@@ -92,7 +110,10 @@ class TestAgent:
     )
     def test_apply_action_result_with_invalid_argument(self, invalid_action_result):
         """Проверяет ошибку при передаче некорректного аргумента."""
-        agent = Agent(Build(damage=4, health=6))
+        agent = Agent(Build({
+            Attribute.HEALTH: 6,
+            Attribute.DAMAGE: 4,
+        }))
 
         with pytest.raises(
             TypeError,

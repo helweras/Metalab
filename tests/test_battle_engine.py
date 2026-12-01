@@ -1,4 +1,3 @@
-
 import pytest
 
 from metalab.action_result import ActionResult
@@ -35,7 +34,12 @@ class TestBattleEngine:
     @staticmethod
     def create_agent(damage=5, health=7):
         """Создаёт агента с заданными характеристиками."""
-        return Agent(Build(damage=damage, health=health))
+        return Agent(Build(
+            {
+                Attribute.DAMAGE: damage,
+                Attribute.HEALTH: health
+            },
+        ))
 
     # Инициализация движка
 
@@ -263,8 +267,8 @@ class TestBattleEngine:
         agent = self.create_agent(damage=3, health=7)
 
         with pytest.raises(
-            ValueError,
-            match="An agent cannot fight itself",
+                ValueError,
+                match="An agent cannot fight itself",
         ):
             engine.start_battle(
                 agent,

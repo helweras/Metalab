@@ -1,19 +1,38 @@
-from dataclasses import astuple, dataclass
 
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Mapping
+
+from metalab.attribute import Attribute
+from metalab.const.attribute_const import ATTRIBUTE_MIN_VALUES
 from metalab.const.build_const import MAX_BUILD_POINTS
 
 
 @dataclass(frozen=True)
 class Build:
-    damage: int
-    health: int
+    attributes: Mapping[Attribute, int]
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
+        attributes = dict(self.attributes)
 
-        attributes = astuple(self)
-        if any(type(a) is not int for a in attributes):
-            raise TypeError("Attributes must be an integer")
-        if sum(attributes) > MAX_BUILD_POINTS:
-            raise ValueError("Build exceeds the maximum attribute points")
-        if any(atr <= 0 for atr in attributes):
-            raise ValueError("Attributes must be greater than zero")
+        if set(attributes) != set(Attribute):
+            raise ValueError("Набор атрибутов билда некорректен")
+
+        if any(type(value) is not int for value in attributes.values()):
+            raise TypeError("Значения атрибутов должны быть целыми числами")
+
+        for attribute, min_value in ATTRIBUTE_MIN_VALUES.items():
+            if attributes[attribute] < min_value:
+                raise ValueError(
+                    f"Значение атрибута {attribute.name} "
+                    f"не может быть меньше {min_value}"
+                )
+
+        if sum(attributes.values()) > MAX_BUILD_POINTS:
+            raise ValueError("Билд превышает максимальное количество очков")
+
+        object.__setattr__(
+            self,
+            "attributes",
+            MappingProxyType(attributes),
+        )

@@ -20,7 +20,11 @@ class TestBattleHistoryFormatter:
 
     @staticmethod
     def create_snapshot(damage=4, health=8):
-        return Agent(Build(damage=damage, health=health)).snapshot
+        return Agent(Build({
+            Attribute.HEALTH: health,
+            Attribute.DAMAGE: damage
+
+        })).snapshot
 
     @staticmethod
     def create_record():

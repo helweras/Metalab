@@ -21,8 +21,15 @@ class TestRoundRecord:
     @staticmethod
     def create_record():
         """Создаёт запись раунда с реальными объектами."""
-        agent_a = Agent(Build(damage=5, health=7))
-        agent_b = Agent(Build(damage=3, health=9))
+
+        agent_a = Agent(Build({
+            Attribute.HEALTH: 7,
+            Attribute.DAMAGE: 5,
+        }))
+        agent_b = Agent(Build({
+            Attribute.HEALTH: 9,
+            Attribute.DAMAGE: 3,
+        }))
 
         action_a = Action(
             action_type=AVAILABLE_ACTIONS[0],

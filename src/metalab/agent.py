@@ -7,10 +7,7 @@ from metalab.build import Build
 class Agent:
     def __init__(self, build: Build):
         self.build = build
-        self.__current_attributes = {
-            Attribute.HEALTH: build.health,
-            Attribute.DAMAGE: build.damage,
-        }
+        self.__current_attributes = dict(build.attributes)
 
     @property
     def is_alive(self):
@@ -31,7 +28,7 @@ class Agent:
         new_value = current_value + value
 
         if attribute == Attribute.HEALTH:
-            max_value = self.build.health
+            max_value = self.build.attributes[Attribute.HEALTH]
             new_value = min(new_value, max_value)
 
         self.__current_attributes[attribute] = new_value
