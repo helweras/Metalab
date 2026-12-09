@@ -1,4 +1,4 @@
-from metalab.action_type import ActionType
+from metalab.actions.action_type import ActionType
 
 
 class TestActionType:

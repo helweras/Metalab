@@ -1,4 +1,4 @@
-from metalab.action import Action, ActionType
+from metalab.actions.action import Action, ActionType
 from metalab.agent_perspective import AgentPerspective
 from metalab.target import Target
 

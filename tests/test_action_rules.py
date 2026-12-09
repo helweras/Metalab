@@ -1,6 +1,6 @@
 import pytest
 
-from metalab.action_rules.base import ActionRules
+from metalab.actions.action_rules.base import ActionRules
 
 
 class TestActionRules:

@@ -1,7 +1,7 @@
 
 import pytest
 
-from metalab.action import Action
+from metalab.actions.action import Action
 from metalab.action_result import ActionResult
 from metalab.agent import Agent
 from metalab.attribute import Attribute

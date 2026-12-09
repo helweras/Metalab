@@ -3,8 +3,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from metalab.action import Action
-from metalab.action_type import ActionType
+from metalab.actions.action import Action
+from metalab.actions.action_type import ActionType
 from metalab.target import Target
 
 

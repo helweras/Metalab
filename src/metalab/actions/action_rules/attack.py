@@ -1,5 +1,5 @@
 from metalab.action_result import ActionResult
-from metalab.action_rules.base import ActionRules
+from metalab.actions.action_rules.base import ActionRules
 from metalab.agent_perspective import AgentPerspective
 from metalab.attribute import Attribute
 from metalab.effect import Effect

@@ -1,4 +1,4 @@
-from metalab.action_rules_registry import ActionRulesRegistry
+from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.agent import Agent
 from metalab.agent_perspective import AgentPerspective
 from metalab.agent_strategy import AgentStrategy

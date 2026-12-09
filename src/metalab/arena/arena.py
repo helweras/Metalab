@@ -2,7 +2,7 @@ from metalab.agent import Agent
 from metalab.battle_engine import BattleEngine
 from metalab.battle_history_formatter import BattleHistoryFormatter
 from metalab.build import Build
-from metalab.action_rules_registry import ActionRulesRegistry
+from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.battle_rules import BattleRules
 from metalab.battle_settings import BattleSettings
 from metalab.agent_strategy import AgentStrategy

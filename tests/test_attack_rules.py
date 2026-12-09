@@ -1,6 +1,6 @@
 import pytest
 
-from metalab.action_rules.attack import AttackRules
+from metalab.actions.action_rules.attack import AttackRules
 from metalab.agent_perspective import AgentPerspective
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.attribute import Attribute

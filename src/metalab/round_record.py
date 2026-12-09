@@ -1,7 +1,7 @@
 
 from dataclasses import dataclass
 
-from metalab.action import Action
+from metalab.actions.action import Action
 from metalab.effect import Effect
 from metalab.agent_snapshot import AgentSnapshot
 

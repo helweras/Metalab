@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from metalab.action_type import ActionType
+from metalab.actions.action_type import ActionType
 from metalab.target import Target
 
 
