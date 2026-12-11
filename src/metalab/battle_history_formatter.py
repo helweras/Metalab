@@ -1,7 +1,8 @@
+
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.battle_result import BattleResult
 from metalab.effect import Effect
-from metalab.round_record import RoundRecord
+from metalab.round_record import RoundRecord, PriorityRecord
 
 
 class BattleHistoryFormatter:
@@ -9,6 +10,7 @@ class BattleHistoryFormatter:
 
     def format(self, result: BattleResult) -> str:
         """Форматирует результат и всю историю боя."""
+
         if not isinstance(result, BattleResult):
             raise TypeError("result должен иметь тип BattleResult")
 
@@ -29,7 +31,7 @@ class BattleHistoryFormatter:
             lines.append("История боя пуста.")
             return "\n".join(lines)
 
-        for record in result.history:
+        for record in result.history.rounds:
             lines.extend(self._format_round(record))
 
         lines.append("=================================")
@@ -38,6 +40,7 @@ class BattleHistoryFormatter:
 
     def _format_round(self, record: RoundRecord) -> list[str]:
         """Форматирует запись одного раунда."""
+
         if not isinstance(record, RoundRecord):
             raise TypeError("record должен иметь тип RoundRecord")
 
@@ -48,27 +51,54 @@ class BattleHistoryFormatter:
             f"  Агент А: {self._format_snapshot(record.agent_a_before)}",
             f"  Агент Б: {self._format_snapshot(record.agent_b_before)}",
             "",
-            "ДЕЙСТВИЕ АГЕНТА А",
-            f"  Действие: {record.action_a.action_type.name}",
-            f"  Цель: {record.action_a.target.name}",
-            f"  Эффекты: {self._format_effects(record.effects_a)}",
-            "",
-            "ДЕЙСТВИЕ АГЕНТА Б",
-            f"  Действие: {record.action_b.action_type.name}",
-            f"  Цель: {record.action_b.target.name}",
-            f"  Эффекты: {self._format_effects(record.effects_b)}",
+            "ПЛАН АГЕНТА А",
+        ]
+
+        for step in record.plan_a.planned_actions:
+            lines.append(
+                f"  {step.priority.name}: "
+                f"{step.action.action_type.name} "
+                f"-> {step.action.target.name}"
+            )
+
+        lines.extend(["", "ПЛАН АГЕНТА Б"])
+
+        for step in record.plan_b.planned_actions:
+            lines.append(
+                f"  {step.priority.name}: "
+                f"{step.action.action_type.name} "
+                f"-> {step.action.target.name}"
+            )
+
+        for priority_record in record.priority_records:
+            lines.extend(self._format_priority(priority_record))
+
+        lines.extend([
             "",
             "СОСТОЯНИЕ ПОСЛЕ РАУНДА",
             f"  Агент А: {self._format_snapshot(record.agent_a_after)}",
             f"  Агент Б: {self._format_snapshot(record.agent_b_after)}",
             "",
-        ]
+        ])
 
         return lines
+
+    def _format_priority(self, record: PriorityRecord) -> list[str]:
+        """Форматирует результаты выполнения одного приоритета."""
+
+        return [
+            "",
+            f"--- ПРИОРИТЕТ {record.priority.name} ---",
+            "  Эффекты агента А:",
+            f"    {self._format_effects(record.effects_a)}",
+            "  Эффекты агента Б:",
+            f"    {self._format_effects(record.effects_b)}",
+        ]
 
     @staticmethod
     def _format_snapshot(snapshot: AgentSnapshot) -> str:
         """Форматирует снимок состояния агента."""
+
         if not isinstance(snapshot, AgentSnapshot):
             raise TypeError("snapshot должен иметь тип AgentSnapshot")
 
@@ -80,6 +110,7 @@ class BattleHistoryFormatter:
     @staticmethod
     def _format_effects(effects: tuple[Effect, ...]) -> str:
         """Форматирует список эффектов."""
+
         if not isinstance(effects, tuple):
             raise TypeError("effects должен быть кортежем")
 
