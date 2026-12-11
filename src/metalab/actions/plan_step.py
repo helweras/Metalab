@@ -4,6 +4,6 @@ from metalab.actions.action_priority import ActionPriority
 
 
 @dataclass(frozen=True)
-class PlannedAction:
+class PlanStep:
     action: Action
     priority: ActionPriority
