@@ -1,7 +1,7 @@
 
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.agent import Agent
-from metalab.agent_strategy import AgentStrategy
+from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.battle_history import BattleHistory
 from metalab.battle_result import BattleResult
 from metalab.battle_rules import BattleRules
@@ -32,8 +32,8 @@ class BattleEngine:
         self,
         agent_a: Agent,
         agent_b: Agent,
-        strategy_a: AgentStrategy,
-        strategy_b: AgentStrategy,
+        policy_a: BattlePolicy,
+        policy_b: BattlePolicy,
     ) -> BattleResult:
         """Проводит бой и возвращает результат с историей."""
 
@@ -43,11 +43,11 @@ class BattleEngine:
         if not isinstance(agent_b, Agent):
             raise TypeError("agent_b must be an Agent")
 
-        if not isinstance(strategy_a, AgentStrategy):
-            raise TypeError("strategy_a must be an AgentStrategy")
+        if not isinstance(policy_a, BattlePolicy):
+            raise TypeError("policy_a must be an Agentpolicy")
 
-        if not isinstance(strategy_b, AgentStrategy):
-            raise TypeError("strategy_b must be an AgentStrategy")
+        if not isinstance(policy_b, BattlePolicy):
+            raise TypeError("policy_b must be an Agentpolicy")
 
         if agent_a is agent_b:
             raise ValueError("An agent cannot fight itself")
@@ -68,8 +68,8 @@ class BattleEngine:
                 round_number=current_round,
                 agent_a=agent_a,
                 agent_b=agent_b,
-                strategy_a=strategy_a,
-                strategy_b=strategy_b,
+                policy_a=policy_a,
+                policy_b=policy_b,
             )
 
             round_records.append(round_record)

@@ -2,7 +2,7 @@ from metalab.actions.action_priority import ActionPriority
 from metalab.actions.plan import Plan
 from metalab.agent import Agent
 from metalab.agent_perspective import AgentPerspective
-from metalab.agent_strategy import AgentStrategy
+from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.round_record import RoundRecord, PriorityRecord
 from metalab.priority_resolver import PriorityResolver
 
@@ -27,8 +27,8 @@ class RoundResolver:
             round_number: int,
             agent_a: Agent,
             agent_b: Agent,
-            strategy_a: AgentStrategy,
-            strategy_b: AgentStrategy,
+            policy_a: BattlePolicy,
+            policy_b: BattlePolicy,
     ) -> RoundRecord:
         """Выбирает планы и выполняет все приоритеты раунда."""
 
@@ -44,8 +44,8 @@ class RoundResolver:
             enemy_state=snapshot_a_start,
         )
 
-        plan_a: Plan = strategy_a.choose_plan(perspective_a)
-        plan_b: Plan = strategy_b.choose_plan(perspective_b)
+        plan_a: Plan = policy_a.choose_plan(perspective_a)
+        plan_b: Plan = policy_b.choose_plan(perspective_b)
 
         priority_records: list[PriorityRecord] = []
 
