@@ -1,7 +1,7 @@
 from metalab.actions.action import Action, ActionType
 from metalab.agent_perspective import AgentPerspective
 from metalab.agent_snapshot import AgentSnapshot
-from metalab.agent_strategy import AgentStrategy
+from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.attribute import Attribute
 from metalab.const.action_const import AVAILABLE_ACTIONS
 from metalab.target import Target
@@ -9,7 +9,7 @@ from metalab.target import Target
 
 class TestAgentStrategy:
     def test_choose_action(self):
-        strategy = AgentStrategy(AVAILABLE_ACTIONS)
+        strategy = BattlePolicy(AVAILABLE_ACTIONS)
         state = AgentPerspective(
             own_state=AgentSnapshot(
                 {

@@ -5,7 +5,7 @@ from metalab.build import Build
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.battle_rules import BattleRules
 from metalab.battle_settings import BattleSettings
-from metalab.agent_strategy import AgentStrategy
+from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.actions.plans import AVAILABLE_PLANS
 from metalab.battle_history_formatter import BattleHistoryFormatter
 
@@ -27,8 +27,8 @@ agent_a = Agent(build_a)
 agent_b = Agent(build_b)
 
 
-strategy_a = AgentStrategy(AVAILABLE_PLANS)
-strategy_b = AgentStrategy(AVAILABLE_PLANS)
+strategy_a = BattlePolicy(AVAILABLE_PLANS)
+strategy_b = BattlePolicy(AVAILABLE_PLANS)
 
 
 engine = BattleEngine(

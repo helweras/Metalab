@@ -3,7 +3,7 @@ import pytest
 from metalab.action_result import ActionResult
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.agent import Agent
-from metalab.agent_strategy import AgentStrategy
+from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.attribute import Attribute
 from metalab.battle_engine import BattleEngine
 from metalab.battle_outcome import BattleOutcome
@@ -29,7 +29,7 @@ class TestBattleEngine:
     @staticmethod
     def create_strategy():
         """Создаёт стратегию со всеми доступными действиями."""
-        return AgentStrategy(AVAILABLE_ACTIONS)
+        return BattlePolicy(AVAILABLE_ACTIONS)
 
     @staticmethod
     def create_agent(damage=5, health=7):
