@@ -14,4 +14,4 @@ class SecondaryStat(Enum):
     PERCEPTION = auto()  # Внимательность
     DAMAGE = auto()      # Урон
     ATHLETICISM = auto() # Атлетичность
-    HP = auto()          # Здоровье (очки здоровья)
+    HEALTH = auto()          # Здоровье (очки здоровья)

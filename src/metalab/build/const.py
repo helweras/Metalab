@@ -12,7 +12,7 @@ STAT_DEPENDENCIES = (
     StatDependency(PrimaryStat.STRENGTH, SecondaryStat.ATHLETICISM, 1),
     StatDependency(PrimaryStat.STRENGTH, SecondaryStat.ACCURACY, 1),
 
-    StatDependency(PrimaryStat.ENDURANCE, SecondaryStat.HP, 2, 10),
+    StatDependency(PrimaryStat.ENDURANCE, SecondaryStat.HEALTH, 2, 10),
     StatDependency(PrimaryStat.ENDURANCE, SecondaryStat.ATHLETICISM, 1),
     StatDependency(PrimaryStat.ENDURANCE, SecondaryStat.PERCEPTION, 1),
 )
