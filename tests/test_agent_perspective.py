@@ -5,13 +5,13 @@ import pytest
 
 from metalab.agent_perspective import AgentPerspective
 from metalab.agent_snapshot import AgentSnapshot
-from metalab.attribute import Attribute
+from metalab.build.stats import SecondaryStat
 
 
 # Вспомогательная функция-конструктор для чистоты тестов
 def make_snapshot(health: int, damage: int) -> AgentSnapshot:
     return AgentSnapshot(
-        attributes={Attribute.HEALTH: health, Attribute.DAMAGE: damage}
+        attributes={SecondaryStat.HEALTH: health, SecondaryStat.DAMAGE: damage}
     )
 
 

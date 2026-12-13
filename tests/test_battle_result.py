@@ -3,18 +3,18 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from metalab.agent_snapshot import AgentSnapshot
-from metalab.attribute import Attribute
 from metalab.battle_history import BattleHistory
 from metalab.battle_outcome import BattleOutcome
 from metalab.battle_result import BattleResult
+from metalab.build.stats import SecondaryStat
 
 
 @pytest.fixture
 def agent_a_state():
     return AgentSnapshot(
         {
-            Attribute.HEALTH: 10,
-            Attribute.DAMAGE: 3,
+            SecondaryStat.HEALTH: 10,
+            SecondaryStat.DAMAGE: 3,
         }
     )
 
@@ -23,8 +23,8 @@ def agent_a_state():
 def agent_b_state():
     return AgentSnapshot(
         {
-            Attribute.HEALTH: 8,
-            Attribute.DAMAGE: 2,
+            SecondaryStat.HEALTH: 8,
+            SecondaryStat.DAMAGE: 2,
         }
     )
 
