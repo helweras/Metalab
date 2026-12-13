@@ -4,7 +4,7 @@ from metalab.agent import Agent
 from metalab.agent_perspective import AgentPerspective
 from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.round_record import RoundRecord, PriorityRecord
-from metalab.priority_resolver import PriorityResolver
+from metalab.battle.priority_resolver import PriorityResolver
 
 
 class RoundResolver:

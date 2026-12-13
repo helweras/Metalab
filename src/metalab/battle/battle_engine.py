@@ -5,8 +5,8 @@ from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.battle_history import BattleHistory
 from metalab.battle_result import BattleResult
 from metalab.battle_rules import BattleRules
-from metalab.priority_resolver import PriorityResolver
-from metalab.round_resolver import RoundResolver
+from metalab.battle.priority_resolver import PriorityResolver
+from metalab.battle.round_resolver import RoundResolver
 
 
 class BattleEngine:
@@ -44,10 +44,10 @@ class BattleEngine:
             raise TypeError("agent_b must be an Agent")
 
         if not isinstance(policy_a, BattlePolicy):
-            raise TypeError("policy_a must be an Agentpolicy")
+            raise TypeError("policy_a must be an AgentPolicy")
 
         if not isinstance(policy_b, BattlePolicy):
-            raise TypeError("policy_b must be an Agentpolicy")
+            raise TypeError("policy_b must be an AgentPolicy")
 
         if agent_a is agent_b:
             raise ValueError("An agent cannot fight itself")

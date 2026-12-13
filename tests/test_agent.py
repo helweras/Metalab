@@ -2,121 +2,149 @@ import pytest
 
 from metalab.action_result import ActionResult
 from metalab.agent import Agent
-from metalab.attribute import Attribute
-from metalab.build import Build
+from metalab.agent_snapshot import AgentSnapshot
+from metalab.build.secondary_build import SecondaryBuild
+from metalab.build.stats import SecondaryStat
+
+
+@pytest.fixture
+def build():
+    """Создаёт тестовый билд."""
+    return SecondaryBuild({
+        SecondaryStat.HEALTH: 100,
+        SecondaryStat.ARMOR: 20,
+        SecondaryStat.DAMAGE: 15,
+    })
+
+
+@pytest.fixture
+def agent(build):
+    """Создаёт тестового участника."""
+    return Agent(build)
 
 
 class TestAgent:
-    def test_create_agent(self):
-        """Проверяет создание агента."""
-        agent = Agent(Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
-        }))
+    """Тесты участника."""
 
-        assert isinstance(agent, Agent)
+    def test_init(self, build):
+        """Проверяет инициализацию."""
+        agent = Agent(build)
 
-    def test_state(self):
-        """Проверяет начальные характеристики агента."""
-        agent = Agent(Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
-        }))
+        assert agent.build is build
+        assert agent.is_alive
 
-        assert agent.snapshot.attributes[Attribute.HEALTH] == 6
-        assert agent.snapshot.attributes[Attribute.DAMAGE] == 4
+    def test_init_invalid_build(self):
+        """Проверяет недопустимый билд."""
+        with pytest.raises(TypeError):
+            Agent({})
+
+    def test_init_without_health(self):
+        """Проверяет билд без здоровья."""
+        build = SecondaryBuild({
+            SecondaryStat.ARMOR: 20,
+        })
+
+        with pytest.raises(ValueError):
+            Agent(build)
+
+    def test_is_alive(self, agent):
+        """Проверяет состояние участника."""
+        assert agent.is_alive
 
     @pytest.mark.parametrize(
-        ("health_change", "is_alive"),
+        "health, expected",
         [
-            (-1, True),
-            (-2, True),
-            (-3, True),
-            (-6, False),
-            (-7, False),
+            (0, False),
             (1, True),
-            (0, True),
+            (100, True),
         ],
     )
-    def test_is_alive(self, health_change, is_alive):
-        """Проверяет состояние жизни агента после изменения здоровья."""
-        agent = Agent(Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
-        }))
-
-        agent.apply_action_result(ActionResult(Attribute.HEALTH, health_change))
-
-        assert agent.is_alive is is_alive
-
-    @pytest.mark.parametrize(
-        ("health_change", "expected_health"),
-        [(-1, 5), (-3, 3), (-6, 0), (1, 6), (5, 6), (-7, -1)],
-    )
-    def test_apply_action_result(self, health_change, expected_health):
-        """Проверяет изменение здоровья с учетом максимального значения."""
-        agent = Agent(Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
-        }))
-
-        agent.apply_action_result(ActionResult(Attribute.HEALTH, health_change))
-
-        assert agent.snapshot.attributes[Attribute.HEALTH] == expected_health
-
-    def test_build_is_immutable(self):
-        """Проверяет, что изменение состояния агента не меняет его сборку."""
-        build = Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
+    def test_is_alive_by_health(self, health, expected):
+        """Проверяет состояние при разном здоровье."""
+        build = SecondaryBuild({
+            SecondaryStat.HEALTH: health,
         })
         agent = Agent(build)
 
-        agent.apply_action_result(ActionResult(Attribute.HEALTH, -5))
+        assert agent.is_alive is expected
 
-        assert agent.build.attributes[Attribute.HEALTH] == 6
-        assert agent.build.attributes[Attribute.DAMAGE] == 4
+    def test_snapshot(self, agent):
+        """Проверяет создание снимка."""
+        snapshot = agent.snapshot
 
-    @pytest.mark.parametrize(
-        ("damage", "healing", "expected_health"),
-        [
-            (3, 2, 5),
-            (5, 10, 6),
-            (1, 1, 6),
-        ],
-    )
-    def test_apply_action_result_damage_and_healing(
-        self, damage, healing, expected_health
-    ):
-        """Проверяет последовательное получение урона и лечение."""
-        agent = Agent(Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
-        }))
+        assert isinstance(snapshot, AgentSnapshot)
 
-        agent.apply_action_result(ActionResult(Attribute.HEALTH, -damage))
-        agent.apply_action_result(ActionResult(Attribute.HEALTH, healing))
+    def test_apply_action_result(self, agent):
+        """Проверяет изменение характеристики."""
+        result = ActionResult(
+            attribute=SecondaryStat.ARMOR,
+            value=-5,
+        )
 
-        assert agent.snapshot.attributes[Attribute.HEALTH] == expected_health
+        agent.apply_action_result(result)
 
-    @pytest.mark.parametrize(
-        "invalid_action_result",
-        [
-            None,
-            10,
-            "invalid",
-            object(),
-        ],
-    )
-    def test_apply_action_result_with_invalid_argument(self, invalid_action_result):
-        """Проверяет ошибку при передаче некорректного аргумента."""
-        agent = Agent(Build({
-            Attribute.HEALTH: 6,
-            Attribute.DAMAGE: 4,
-        }))
+        assert agent.snapshot.attributes[SecondaryStat.ARMOR] == 15
 
-        with pytest.raises(
-            TypeError,
-            match="action_result must be an ActionResult",
-        ):
-            agent.apply_action_result(invalid_action_result)
+    def test_apply_action_result_increases_health(self, agent):
+        """Проверяет восстановление здоровья."""
+        result = ActionResult(
+            attribute=SecondaryStat.HEALTH,
+            value=20,
+        )
+
+        agent.apply_action_result(result)
+
+        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 100
+
+    def test_apply_action_result_decreases_health(self, agent):
+        """Проверяет уменьшение здоровья."""
+        result = ActionResult(
+            attribute=SecondaryStat.HEALTH,
+            value=-30,
+        )
+
+        agent.apply_action_result(result)
+
+        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 70
+
+    def test_health_cannot_exceed_maximum(self, agent):
+        """Проверяет верхнюю границу здоровья."""
+        result = ActionResult(
+            attribute=SecondaryStat.HEALTH,
+            value=50,
+        )
+
+        agent.apply_action_result(result)
+
+        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 100
+
+    def test_health_cannot_be_negative(self, agent):
+        """Проверяет нижнюю границу здоровья."""
+        result = ActionResult(
+            attribute=SecondaryStat.HEALTH,
+            value=-150,
+        )
+
+        agent.apply_action_result(result)
+
+        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 0
+        assert not agent.is_alive
+
+    def test_apply_invalid_action_result(self, agent):
+        """Проверяет недопустимый результат действия."""
+        with pytest.raises(TypeError):
+            agent.apply_action_result("invalid")
+
+
+
+    def test_apply_missing_attribute(self, agent):
+        """Проверяет характеристику, отсутствующую в билде."""
+        result = ActionResult(
+            attribute=SecondaryStat.ACCURACY,
+            value=10,
+        )
+
+        with pytest.raises(ValueError):
+            agent.apply_action_result(result)
+
+

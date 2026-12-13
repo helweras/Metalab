@@ -3,18 +3,18 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from metalab.action_result import ActionResult
-from metalab.attribute import Attribute
 from metalab.effect import Effect
 from metalab.target import Target
+from metalab.build.stats import SecondaryStat
 
 
 class TestEffect:
     @pytest.mark.parametrize(
         "action_result, target",
         [
-            (ActionResult(Attribute.HEALTH, 10), Target.ENEMY),
-            (ActionResult(Attribute.DAMAGE, 5), Target.SELF),
-            (ActionResult(Attribute.HEALTH, 0), Target.ENEMY),
+            (ActionResult(SecondaryStat.HEALTH, 10), Target.ENEMY),
+            (ActionResult(SecondaryStat.DAMAGE, 5), Target.SELF),
+            (ActionResult(SecondaryStat.HEALTH, 0), Target.ENEMY),
         ],
     )
     def test_init(self, action_result, target):
@@ -24,7 +24,7 @@ class TestEffect:
         assert effect.target == target
 
     def test_init_default_target(self):
-        action_result = ActionResult(Attribute.HEALTH, 10)
+        action_result = ActionResult(SecondaryStat.HEALTH, 10)
 
         effect = Effect(action_result)
 
@@ -35,7 +35,7 @@ class TestEffect:
         "action_result, target",
         [
             ("INVALID", Target.ENEMY),
-            (ActionResult(Attribute.HEALTH, 10), "ENEMY"),
+            (ActionResult(SecondaryStat.HEALTH, 10), "ENEMY"),
         ],
     )
     def test_init_invalid_types(self, action_result, target):
@@ -44,12 +44,12 @@ class TestEffect:
 
     def test_immutable(self):
         effect = Effect(
-            ActionResult(Attribute.HEALTH, 10),
+            ActionResult(SecondaryStat.HEALTH, 10),
             Target.ENEMY,
         )
 
         with pytest.raises(FrozenInstanceError):
-            effect.action_result = ActionResult(Attribute.DAMAGE, 5)
+            effect.action_result = ActionResult(SecondaryStat.DAMAGE, 5)
 
         with pytest.raises(FrozenInstanceError):
             effect.target = Target.SELF

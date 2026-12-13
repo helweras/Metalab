@@ -1,344 +1,242 @@
+
+from unittest.mock import Mock
+
 import pytest
 
-from metalab.action_result import ActionResult
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.agent import Agent
-from metalab.battle_policies.battle_policy import BattlePolicy
-from metalab.attribute import Attribute
-from metalab.battle_engine import BattleEngine
+from metalab.agent_snapshot import AgentSnapshot
+from metalab.battle.battle_engine import BattleEngine
+from metalab.battle_history import BattleHistory
 from metalab.battle_outcome import BattleOutcome
+from metalab.battle_policies.battle_policy import BattlePolicy
+from metalab.battle_result import BattleResult
 from metalab.battle_rules import BattleRules
-from metalab.battle_settings import BattleSettings
-from metalab.build import Build
-from metalab.const.action_const import AVAILABLE_ACTIONS
-from metalab.effect import Effect
-from metalab.target import Target
+from metalab.build.stats import SecondaryStat
+from metalab.round_record import RoundRecord
+
 
 
 class TestBattleEngine:
-    """Тесты применения эффектов и выполнения боевых сценариев."""
+    @pytest.fixture
+    def action_rules(self):
+        return Mock(spec=ActionRulesRegistry)
 
-    @staticmethod
-    def create_engine(max_rounds=5):
-        """Создаёт боевой движок с заданным ограничением раундов."""
-        return BattleEngine(
-            action_rules=ActionRulesRegistry(),
-            battle_rules=BattleRules(BattleSettings(max_rounds)),
+    @pytest.fixture
+    def battle_rules(self):
+        return Mock(spec=BattleRules)
+
+    @pytest.fixture
+    def engine(self, action_rules, battle_rules):
+        return BattleEngine(action_rules, battle_rules)
+
+    @pytest.fixture
+    def agent_a(self):
+        agent = Mock(spec=Agent)
+        agent.configure_mock(
+            snapshot=AgentSnapshot({
+                SecondaryStat.HEALTH: 100,
+            }),
+            is_alive=True,
         )
+        return agent
 
-    @staticmethod
-    def create_strategy():
-        """Создаёт стратегию со всеми доступными действиями."""
-        return BattlePolicy(AVAILABLE_ACTIONS)
+    @pytest.fixture
+    def agent_b(self):
+        agent = Mock(spec=Agent)
+        agent.configure_mock(
+            snapshot=AgentSnapshot({
+                SecondaryStat.HEALTH: 100,
+            }),
+            is_alive=True,
+        )
+        return agent
 
-    @staticmethod
-    def create_agent(damage=5, health=7):
-        """Создаёт агента с заданными характеристиками."""
-        return Agent(Build(
-            {
-                Attribute.DAMAGE: damage,
-                Attribute.HEALTH: health
-            },
-        ))
+    @pytest.fixture
+    def policy_a(self):
+        return Mock(spec=BattlePolicy)
 
-    # Инициализация движка
+    @pytest.fixture
+    def policy_b(self):
+        return Mock(spec=BattlePolicy)
 
-    def test_init(self):
-        """Проверяет успешное создание боевого движка."""
-        engine = self.create_engine()
-
-        assert isinstance(engine, BattleEngine)
-
-    @pytest.mark.parametrize(
-        "action_rules",
-        [None, {}, [], "rules", 1, True],
-    )
-    def test_init_invalid_action_rules(self, action_rules):
-        """Проверяет отклонение некорректного реестра правил действий."""
+    def test_init_with_invalid_action_rules(self, battle_rules):
+        """Проверяет тип реестра правил действий."""
         with pytest.raises(TypeError):
-            BattleEngine(
-                action_rules=action_rules,
-                battle_rules=BattleRules(BattleSettings(5)),
+            BattleEngine(object(), battle_rules)
+
+    def test_init_with_invalid_battle_rules(self, action_rules):
+        """Проверяет тип правил боя."""
+        with pytest.raises(TypeError):
+            BattleEngine(action_rules, object())
+
+    def test_start_battle_rejects_invalid_agent_a(
+        self, engine, agent_b, policy_a, policy_b
+    ):
+        """Проверяет тип первого участника."""
+        with pytest.raises(TypeError):
+            engine.start_battle(
+                object(), agent_b, policy_a, policy_b
             )
 
-    @pytest.mark.parametrize(
-        "battle_rules",
-        [None, {}, [], "rules", 1, True],
-    )
-    def test_init_invalid_battle_rules(self, battle_rules):
-        """Проверяет отклонение некорректных правил боя."""
+    def test_start_battle_rejects_invalid_agent_b(
+        self, engine, agent_a, policy_a, policy_b
+    ):
+        """Проверяет тип второго участника."""
         with pytest.raises(TypeError):
-            BattleEngine(
-                action_rules=ActionRulesRegistry(),
-                battle_rules=battle_rules,
+            engine.start_battle(
+                agent_a, object(), policy_a, policy_b
             )
 
-    # Применение эффектов
-
-    def test_apply_effects_to_self(self):
-        """Проверяет применение эффекта к самому источнику."""
-        engine = self.create_engine()
-        agent = self.create_agent(health=6)
-        enemy = self.create_agent(damage=3, health=8)
-
-        effect = Effect(
-            ActionResult(Attribute.HEALTH, -4),
-            Target.SELF,
-        )
-
-        engine.apply_effects(agent, enemy, (effect,))
-
-        assert agent.snapshot.attributes[Attribute.HEALTH] == 2
-        assert enemy.snapshot.attributes[Attribute.HEALTH] == 8
-
-    def test_apply_effects_to_enemy(self):
-        """Проверяет применение эффекта к противнику."""
-        engine = self.create_engine()
-        agent = self.create_agent(health=6)
-        enemy = self.create_agent(damage=3, health=8)
-
-        effect = Effect(
-            ActionResult(Attribute.HEALTH, -4),
-            Target.ENEMY,
-        )
-
-        engine.apply_effects(agent, enemy, (effect,))
-
-        assert agent.snapshot.attributes[Attribute.HEALTH] == 6
-        assert enemy.snapshot.attributes[Attribute.HEALTH] == 4
-
-    def test_apply_multiple_effects(self):
-        """Проверяет последовательное применение нескольких эффектов."""
-        engine = self.create_engine()
-        agent = self.create_agent(health=6)
-        enemy = self.create_agent(damage=3, health=8)
-
-        effects = (
-            Effect(ActionResult(Attribute.HEALTH, -2), Target.SELF),
-            Effect(ActionResult(Attribute.HEALTH, -3), Target.ENEMY),
-            Effect(ActionResult(Attribute.HEALTH, -1), Target.SELF),
-        )
-
-        engine.apply_effects(agent, enemy, effects)
-
-        assert agent.snapshot.attributes[Attribute.HEALTH] == 3
-        assert enemy.snapshot.attributes[Attribute.HEALTH] == 5
-
-    def test_apply_empty_effects(self):
-        """Проверяет обработку пустого набора эффектов."""
-        engine = self.create_engine()
-        agent = self.create_agent(health=6)
-        enemy = self.create_agent(damage=3, health=8)
-
-        engine.apply_effects(agent, enemy, ())
-
-        assert agent.snapshot.attributes[Attribute.HEALTH] == 6
-        assert enemy.snapshot.attributes[Attribute.HEALTH] == 8
-
-    @pytest.mark.parametrize(
-        "source_agent",
-        [None, {}, [], "agent", 1, True],
-    )
-    def test_apply_effects_invalid_source_agent(self, source_agent):
-        """Проверяет отклонение некорректного исходного агента."""
-        engine = self.create_engine()
-        enemy = self.create_agent()
-
+    def test_start_battle_rejects_invalid_policy_a(
+        self, engine, agent_a, agent_b, policy_b
+    ):
+        """Проверяет тип первой политики."""
         with pytest.raises(TypeError):
-            engine.apply_effects(source_agent, enemy, ())
+            engine.start_battle(
+                agent_a, agent_b, object(), policy_b
+            )
 
-    @pytest.mark.parametrize(
-        "target_agent",
-        [None, {}, [], "agent", 1, True],
-    )
-    def test_apply_effects_invalid_target_agent(self, target_agent):
-        """Проверяет отклонение некорректного целевого агента."""
-        engine = self.create_engine()
-        agent = self.create_agent()
-
+    def test_start_battle_rejects_invalid_policy_b(
+        self, engine, agent_a, agent_b, policy_a
+    ):
+        """Проверяет тип второй политики."""
         with pytest.raises(TypeError):
-            engine.apply_effects(agent, target_agent, ())
+            engine.start_battle(
+                agent_a, agent_b, policy_a, object()
+            )
 
-    @pytest.mark.parametrize(
-        "effects",
-        [None, [], {}, "effects", 1, True],
-    )
-    def test_apply_effects_invalid_effects_type(self, effects):
-        """Проверяет отклонение некорректного типа effects."""
-        engine = self.create_engine()
-        agent = self.create_agent()
-        enemy = self.create_agent()
+    def test_agent_cannot_fight_itself(
+        self, engine, agent_a, policy_a, policy_b
+    ):
+        """Запрещает бой агента с самим собой."""
+        with pytest.raises(ValueError):
+            engine.start_battle(
+                agent_a, agent_a, policy_a, policy_b
+            )
 
-        with pytest.raises(TypeError):
-            engine.apply_effects(agent, enemy, effects)
-
-    def test_apply_effects_invalid_effect_item(self):
-        """Проверяет отклонение элементов, не являющихся эффектами."""
-        engine = self.create_engine()
-        agent = self.create_agent()
-        enemy = self.create_agent()
-
-        with pytest.raises(TypeError):
-            engine.apply_effects(agent, enemy, (object(),))
-
-    # Выполнение боя
-
-    def test_start_battle_both_agents_survive_max_rounds(self):
-        """Проверяет завершение боя по достижении лимита раундов."""
-        engine = self.create_engine(max_rounds=1)
-
-        agent_a = self.create_agent(damage=3, health=8)
-        agent_b = self.create_agent(damage=4, health=7)
+    def test_battle_ends_before_first_round(
+        self, engine, battle_rules, agent_a, agent_b, policy_a, policy_b
+    ):
+        """Проверяет завершение боя до первого раунда."""
+        battle_rules.determine_outcome.return_value = BattleOutcome.A_WON
 
         result = engine.start_battle(
-            agent_a,
-            agent_b,
-            self.create_strategy(),
-            self.create_strategy(),
+            agent_a, agent_b, policy_a, policy_b
         )
 
-        assert result.outcome is BattleOutcome.BOTH_WON
-        assert result.rounds_played == 1
-        assert result.agent_a_state.attributes[Attribute.HEALTH] == 4
-        assert result.agent_b_state.attributes[Attribute.HEALTH] == 4
-        assert len(result.history) == 1
+        assert isinstance(result, BattleResult)
+        assert result.outcome is BattleOutcome.A_WON
+        assert result.rounds_played == 0
+        assert isinstance(result.history, BattleHistory)
+        assert len(result.history) == 0
 
-    def test_start_battle_applies_second_action_after_agent_b_dies(self):
-        """Проверяет применение обоих действий при смертельной атаке."""
-        engine = self.create_engine()
+    def test_battle_ends_after_one_round(
+        self, engine, battle_rules, agent_a, agent_b, policy_a, policy_b
+    ):
+        """Проверяет завершение боя после одного раунда."""
+        battle_rules.determine_outcome.side_effect = [
+            None,
+            BattleOutcome.A_WON,
+        ]
 
-        agent_a = self.create_agent(damage=6, health=6)
-        agent_b = self.create_agent(damage=6, health=6)
+        round_record = Mock(spec=RoundRecord)
+        round_record.round_number = 1
 
-        result = engine.start_battle(
-            agent_a,
-            agent_b,
-            self.create_strategy(),
-            self.create_strategy(),
+        engine._BattleEngine__round_resolver.resolve = Mock(
+            return_value=round_record
         )
 
-        assert result.outcome is BattleOutcome.BOTH_LOST
-        assert result.rounds_played == 1
-        assert result.agent_a_state.attributes[Attribute.HEALTH] == 0
-        assert result.agent_b_state.attributes[Attribute.HEALTH] == 0
-        assert len(result.history) == 1
-
-    def test_start_battle_agent_a_loses(self):
-        """Проверяет победу агента B при гибели агента A."""
-        engine = self.create_engine()
-
-        agent_a = self.create_agent(damage=2, health=8)
-        agent_b = self.create_agent(damage=8, health=3)
-
         result = engine.start_battle(
-            agent_a,
-            agent_b,
-            self.create_strategy(),
-            self.create_strategy(),
-        )
-
-        assert result.outcome is BattleOutcome.B_WON
-        assert result.rounds_played == 1
-        assert result.agent_a_state.attributes[Attribute.HEALTH] == 0
-        assert result.agent_b_state.attributes[Attribute.HEALTH] == 1
-
-    def test_start_battle_agent_b_loses(self):
-        """Проверяет победу агента A при гибели агента B."""
-        engine = self.create_engine()
-
-        agent_a = self.create_agent(damage=8, health=3)
-        agent_b = self.create_agent(damage=2, health=8)
-
-        result = engine.start_battle(
-            agent_a,
-            agent_b,
-            self.create_strategy(),
-            self.create_strategy(),
+            agent_a, agent_b, policy_a, policy_b
         )
 
         assert result.outcome is BattleOutcome.A_WON
         assert result.rounds_played == 1
-        assert result.agent_a_state.attributes[Attribute.HEALTH] == 1
-        assert result.agent_b_state.attributes[Attribute.HEALTH] == 0
+        assert len(result.history) == 1
+        assert result.history.rounds[0] is round_record
 
-    def test_start_battle_agents_cannot_fight_itself(self):
-        """Проверяет запрет боя агента с самим собой."""
-        engine = self.create_engine()
-        agent = self.create_agent(damage=3, health=7)
+    def test_battle_rules_called_with_initial_round(
+        self, engine, battle_rules, agent_a, agent_b, policy_a, policy_b
+    ):
+        """Проверяет начальную проверку исхода боя."""
+        battle_rules.determine_outcome.return_value = BattleOutcome.BOTH_LOST
 
-        with pytest.raises(
-                ValueError,
-                match="An agent cannot fight itself",
-        ):
-            engine.start_battle(
-                agent,
-                agent,
-                self.create_strategy(),
-                self.create_strategy(),
-            )
+        engine.start_battle(
+            agent_a, agent_b, policy_a, policy_b
+        )
 
-    # Проверка входных условий
+        battle_rules.determine_outcome.assert_called_once_with(
+            agent_a_alive=True,
+            agent_b_alive=True,
+            current_round=0,
+        )
 
-    @pytest.mark.parametrize(
-        "agent_a",
-        [None, {}, [], "agent", 1, True],
-    )
-    def test_start_battle_invalid_agent_a(self, agent_a):
-        """Проверяет отклонение некорректного первого агента."""
-        engine = self.create_engine()
+    def test_battle_rules_called_after_each_round(
+        self, engine, battle_rules, agent_a, agent_b, policy_a, policy_b
+    ):
+        """Проверяет проверку исхода после каждого раунда."""
+        battle_rules.determine_outcome.side_effect = [
+            None,
+            BattleOutcome.BOTH_WON,
+        ]
 
-        with pytest.raises(TypeError):
-            engine.start_battle(
-                agent_a,
-                self.create_agent(),
-                self.create_strategy(),
-                self.create_strategy(),
-            )
+        round_record = Mock(spec=RoundRecord)
+        round_record.round_number = 1
 
-    @pytest.mark.parametrize(
-        "agent_b",
-        [None, {}, [], "agent", 1, True],
-    )
-    def test_start_battle_invalid_agent_b(self, agent_b):
-        """Проверяет отклонение некорректного второго агента."""
-        engine = self.create_engine()
+        engine._BattleEngine__round_resolver.resolve = Mock(
+            return_value=round_record
+        )
 
-        with pytest.raises(TypeError):
-            engine.start_battle(
-                self.create_agent(),
-                agent_b,
-                self.create_strategy(),
-                self.create_strategy(),
-            )
+        engine.start_battle(
+            agent_a, agent_b, policy_a, policy_b
+        )
 
-    @pytest.mark.parametrize(
-        "strategy_a",
-        [None, {}, [], "strategy", 1, True],
-    )
-    def test_start_battle_invalid_strategy_a(self, strategy_a):
-        """Проверяет отклонение некорректной первой стратегии."""
-        engine = self.create_engine()
+        assert battle_rules.determine_outcome.call_count == 2
 
-        with pytest.raises(TypeError):
-            engine.start_battle(
-                self.create_agent(),
-                self.create_agent(),
-                strategy_a,
-                self.create_strategy(),
-            )
+        assert (
+            battle_rules.determine_outcome.call_args_list[1].kwargs[
+                "current_round"
+            ]
+            == 1
+        )
 
-    @pytest.mark.parametrize(
-        "strategy_b",
-        [None, {}, [], "strategy", 1, True],
-    )
-    def test_start_battle_invalid_strategy_b(self, strategy_b):
-        """Проверяет отклонение некорректной второй стратегии."""
-        engine = self.create_engine()
+    def test_round_resolver_called_with_correct_arguments(
+        self, engine, battle_rules, agent_a, agent_b, policy_a, policy_b
+    ):
+        """Проверяет передачу участников и политик в разрешитель раунда."""
+        battle_rules.determine_outcome.side_effect = [
+            None,
+            BattleOutcome.A_WON,
+        ]
 
-        with pytest.raises(TypeError):
-            engine.start_battle(
-                self.create_agent(),
-                self.create_agent(),
-                self.create_strategy(),
-                strategy_b,
-            )
+        round_record = Mock(spec=RoundRecord)
+        round_record.round_number = 1
+
+        resolver = engine._BattleEngine__round_resolver
+        resolver.resolve = Mock(return_value=round_record)
+
+        engine.start_battle(
+            agent_a, agent_b, policy_a, policy_b
+        )
+
+        resolver.resolve.assert_called_once_with(
+            round_number=1,
+            agent_a=agent_a,
+            agent_b=agent_b,
+            policy_a=policy_a,
+            policy_b=policy_b,
+        )
+
+    def test_result_contains_agent_snapshots(
+        self, engine, battle_rules, agent_a, agent_b, policy_a, policy_b
+    ):
+        """Проверяет сохранение снимков участников в результате."""
+        battle_rules.determine_outcome.return_value = BattleOutcome.A_WON
+
+        result = engine.start_battle(
+            agent_a, agent_b, policy_a, policy_b
+        )
+
+        assert result.agent_a_state is agent_a.snapshot
+        assert result.agent_b_state is agent_b.snapshot

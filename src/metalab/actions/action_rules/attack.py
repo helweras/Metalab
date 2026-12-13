@@ -1,9 +1,9 @@
 from metalab.action_result import ActionResult
 from metalab.actions.action_rules.base import ActionRules
 from metalab.agent_perspective import AgentPerspective
-from metalab.attribute import Attribute
 from metalab.effect import Effect
 from metalab.target import Target
+from metalab.build.stats import SecondaryStat
 
 
 class AttackRules(ActionRules):
@@ -11,10 +11,10 @@ class AttackRules(ActionRules):
         self, state: AgentPerspective, target: Target
     ) -> tuple[Effect, ...]:
         own_state = state.own_state.attributes
-        own_damage = own_state[Attribute.DAMAGE]
+        own_damage = own_state[SecondaryStat.DAMAGE]
 
         delta = -own_damage
 
-        action_result = ActionResult(Attribute.HEALTH, delta)
+        action_result = ActionResult(SecondaryStat.HEALTH, delta)
 
         return (Effect(action_result, target),)
