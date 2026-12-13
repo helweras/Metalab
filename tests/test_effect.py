@@ -3,9 +3,9 @@ from dataclasses import FrozenInstanceError
 import pytest
 
 from metalab.action_result import ActionResult
+from metalab.build.stats import SecondaryStat
 from metalab.effect import Effect
 from metalab.target import Target
-from metalab.build.stats import SecondaryStat
 
 
 class TestEffect:

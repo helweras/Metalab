@@ -1,5 +1,6 @@
-import pytest
 from dataclasses import FrozenInstanceError
+
+import pytest
 
 from metalab.action_result import ActionResult
 from metalab.actions.action_priority import ActionPriority
@@ -109,10 +110,12 @@ class TestRoundRecord:
     @staticmethod
     def create_snapshot():
         """Создаёт снимок состояния агента."""
-        return AgentSnapshot({
-            SecondaryStat.HEALTH: 10,
-            SecondaryStat.DAMAGE: 4,
-        })
+        return AgentSnapshot(
+            {
+                SecondaryStat.HEALTH: 10,
+                SecondaryStat.DAMAGE: 4,
+            }
+        )
 
     @staticmethod
     def create_priority_record():

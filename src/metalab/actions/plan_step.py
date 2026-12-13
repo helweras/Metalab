@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+
 from metalab.actions.action import Action
 from metalab.actions.action_priority import ActionPriority
 

@@ -1,8 +1,7 @@
-
 from abc import ABC, abstractmethod
 
-from metalab.agent_perspective import AgentPerspective
 from metalab.actions.plan import Plan
+from metalab.agent_perspective import AgentPerspective
 
 
 class BattlePolicy(ABC):

@@ -11,9 +11,7 @@ class TestSecondaryBuild:
 
     def test_init(self):
         """Проверяет инициализацию."""
-        build = SecondaryBuild(
-            stats={SecondaryStat.HEALTH: 10}
-        )
+        build = SecondaryBuild(stats={SecondaryStat.HEALTH: 10})
 
         assert build.stats[SecondaryStat.HEALTH] == 10
 
@@ -40,24 +38,18 @@ class TestSecondaryBuild:
     def test_init_negative_value(self):
         """Проверяет запрет отрицательных значений."""
         with pytest.raises(ValueError):
-            SecondaryBuild(
-                stats={SecondaryStat.HEALTH: -1}
-            )
+            SecondaryBuild(stats={SecondaryStat.HEALTH: -1})
 
     def test_immutable(self):
         """Проверяет неизменяемость объекта."""
-        build = SecondaryBuild(
-            stats={SecondaryStat.HEALTH: 10}
-        )
+        build = SecondaryBuild(stats={SecondaryStat.HEALTH: 10})
 
         with pytest.raises(FrozenInstanceError):
             build.stats = {}
 
     def test_stats_immutable(self):
         """Проверяет неизменяемость характеристик."""
-        build = SecondaryBuild(
-            stats={SecondaryStat.HEALTH: 10}
-        )
+        build = SecondaryBuild(stats={SecondaryStat.HEALTH: 10})
 
         with pytest.raises(TypeError):
             build.stats[SecondaryStat.HEALTH] = 20

@@ -1,10 +1,9 @@
-
 from dataclasses import dataclass
 
-from metalab.actions.plan import Plan
 from metalab.actions.action_priority import ActionPriority
-from metalab.effect import Effect
+from metalab.actions.plan import Plan
 from metalab.agent_snapshot import AgentSnapshot
+from metalab.effect import Effect
 
 
 @dataclass(frozen=True)
@@ -73,8 +72,7 @@ class RoundRecord:
             raise TypeError("priority_records должен быть кортежем")
 
         if not all(
-            isinstance(record, PriorityRecord)
-            for record in self.priority_records
+            isinstance(record, PriorityRecord) for record in self.priority_records
         ):
             raise TypeError(
                 "Все элементы priority_records должны иметь тип PriorityRecord"

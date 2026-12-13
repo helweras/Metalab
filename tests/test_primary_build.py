@@ -11,9 +11,7 @@ class TestPrimaryBuild:
 
     def test_init(self):
         """Проверяет инициализацию."""
-        build = PrimaryBuild(
-            stats={PrimaryStat.STRENGTH: 5}
-        )
+        build = PrimaryBuild(stats={PrimaryStat.STRENGTH: 5})
 
         assert build.stats[PrimaryStat.STRENGTH] == 5
 
@@ -40,24 +38,18 @@ class TestPrimaryBuild:
     def test_init_negative_value(self):
         """Проверяет запрет отрицательных значений."""
         with pytest.raises(ValueError):
-            PrimaryBuild(
-                stats={PrimaryStat.STRENGTH: -1}
-            )
+            PrimaryBuild(stats={PrimaryStat.STRENGTH: -1})
 
     def test_immutable(self):
         """Проверяет неизменяемость объекта."""
-        build = PrimaryBuild(
-            stats={PrimaryStat.STRENGTH: 5}
-        )
+        build = PrimaryBuild(stats={PrimaryStat.STRENGTH: 5})
 
         with pytest.raises(FrozenInstanceError):
             build.stats = {}
 
     def test_stats_immutable(self):
         """Проверяет неизменяемость характеристик."""
-        build = PrimaryBuild(
-            stats={PrimaryStat.STRENGTH: 5}
-        )
+        build = PrimaryBuild(stats={PrimaryStat.STRENGTH: 5})
 
         with pytest.raises(TypeError):
             build.stats[PrimaryStat.STRENGTH] = 10

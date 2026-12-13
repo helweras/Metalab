@@ -10,11 +10,13 @@ from metalab.build.stats import SecondaryStat
 @pytest.fixture
 def build():
     """Создаёт тестовый билд."""
-    return SecondaryBuild({
-        SecondaryStat.HEALTH: 100,
-        SecondaryStat.ARMOR: 20,
-        SecondaryStat.DAMAGE: 15,
-    })
+    return SecondaryBuild(
+        {
+            SecondaryStat.HEALTH: 100,
+            SecondaryStat.ARMOR: 20,
+            SecondaryStat.DAMAGE: 15,
+        }
+    )
 
 
 @pytest.fixture
@@ -40,9 +42,11 @@ class TestAgent:
 
     def test_init_without_health(self):
         """Проверяет билд без здоровья."""
-        build = SecondaryBuild({
-            SecondaryStat.ARMOR: 20,
-        })
+        build = SecondaryBuild(
+            {
+                SecondaryStat.ARMOR: 20,
+            }
+        )
 
         with pytest.raises(ValueError):
             Agent(build)
@@ -61,9 +65,11 @@ class TestAgent:
     )
     def test_is_alive_by_health(self, health, expected):
         """Проверяет состояние при разном здоровье."""
-        build = SecondaryBuild({
-            SecondaryStat.HEALTH: health,
-        })
+        build = SecondaryBuild(
+            {
+                SecondaryStat.HEALTH: health,
+            }
+        )
         agent = Agent(build)
 
         assert agent.is_alive is expected
@@ -135,8 +141,6 @@ class TestAgent:
         with pytest.raises(TypeError):
             agent.apply_action_result("invalid")
 
-
-
     def test_apply_missing_attribute(self, agent):
         """Проверяет характеристику, отсутствующую в билде."""
         result = ActionResult(
@@ -146,5 +150,3 @@ class TestAgent:
 
         with pytest.raises(ValueError):
             agent.apply_action_result(result)
-
-

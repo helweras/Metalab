@@ -1,5 +1,3 @@
-import pytest
-
 from metalab.build.build_calculator import BuildCalculator
 from metalab.build.primary_build import PrimaryBuild
 from metalab.build.secondary_build import SecondaryBuild
@@ -54,9 +52,7 @@ class TestBuildCalculator:
         ]
 
         calculator = BuildCalculator(dependencies)
-        primary_build = PrimaryBuild(
-            stats={PrimaryStat.STRENGTH: 5}
-        )
+        primary_build = PrimaryBuild(stats={PrimaryStat.STRENGTH: 5})
 
         result = calculator.calculate(primary_build)
 
@@ -104,9 +100,7 @@ class TestBuildCalculator:
         ]
 
         calculator = BuildCalculator(dependencies)
-        primary_build = PrimaryBuild(
-            stats={PrimaryStat.STRENGTH: 5}
-        )
+        primary_build = PrimaryBuild(stats={PrimaryStat.STRENGTH: 5})
 
         result = calculator.calculate(primary_build)
 
@@ -133,9 +127,7 @@ class TestBuildCalculator:
     def test_calculate_without_dependencies(self):
         """Проверяет расчёт без зависимостей."""
         calculator = BuildCalculator([])
-        primary_build = PrimaryBuild(
-            stats={PrimaryStat.STRENGTH: 10}
-        )
+        primary_build = PrimaryBuild(stats={PrimaryStat.STRENGTH: 10})
 
         result = calculator.calculate(primary_build)
 

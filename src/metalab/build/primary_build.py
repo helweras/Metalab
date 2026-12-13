@@ -1,7 +1,6 @@
-
+from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Mapping
 
 from metalab.build.stats import PrimaryStat
 
@@ -26,8 +25,4 @@ class PrimaryBuild:
             if value < 0:
                 raise ValueError("Значение не может быть отрицательным")
 
-        object.__setattr__(
-            self,
-            "stats",
-            MappingProxyType(stats)
-        )
+        object.__setattr__(self, "stats", MappingProxyType(stats))

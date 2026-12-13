@@ -23,7 +23,6 @@ class Agent:
     def snapshot(self) -> AgentSnapshot:
         return AgentSnapshot(self.__current_attributes)
 
-
     def apply_action_result(self, action_result: ActionResult) -> None:
         if not isinstance(action_result, ActionResult):
             raise TypeError("action_result must be an ActionResult")

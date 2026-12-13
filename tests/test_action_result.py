@@ -5,6 +5,7 @@ import pytest
 from metalab.action_result import ActionResult
 from metalab.build.stats import SecondaryStat
 
+
 class TestActionResult:
     def test_init(self):
         result = ActionResult(SecondaryStat.HEALTH, 10)

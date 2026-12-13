@@ -1,29 +1,32 @@
-
 from dataclasses import FrozenInstanceError
 
 import pytest
 
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.attribute import Attribute
+from metalab.battle_history import BattleHistory
 from metalab.battle_outcome import BattleOutcome
 from metalab.battle_result import BattleResult
-from metalab.battle_history import BattleHistory
 
 
 @pytest.fixture
 def agent_a_state():
-    return AgentSnapshot({
-        Attribute.HEALTH: 10,
-        Attribute.DAMAGE: 3,
-    })
+    return AgentSnapshot(
+        {
+            Attribute.HEALTH: 10,
+            Attribute.DAMAGE: 3,
+        }
+    )
 
 
 @pytest.fixture
 def agent_b_state():
-    return AgentSnapshot({
-        Attribute.HEALTH: 8,
-        Attribute.DAMAGE: 2,
-    })
+    return AgentSnapshot(
+        {
+            Attribute.HEALTH: 8,
+            Attribute.DAMAGE: 2,
+        }
+    )
 
 
 @pytest.fixture
@@ -32,7 +35,6 @@ def history():
 
 
 class TestBattleResult:
-
     @pytest.mark.parametrize(
         "outcome",
         [

@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 
 from metalab.round_record import RoundRecord
@@ -14,14 +13,10 @@ class BattleHistory:
 
         for index, record in enumerate(rounds, start=1):
             if not isinstance(record, RoundRecord):
-                raise TypeError(
-                    "Every history entry must be a RoundRecord"
-                )
+                raise TypeError("Every history entry must be a RoundRecord")
 
             if record.round_number != index:
-                raise ValueError(
-                    "Round numbers must be sequential and start at 1"
-                )
+                raise ValueError("Round numbers must be sequential and start at 1")
 
     @property
     def total_rounds(self) -> int:

@@ -11,10 +11,10 @@ from metalab.battle_history_formatter import BattleHistoryFormatter
 from metalab.battle_outcome import BattleOutcome
 from metalab.battle_result import BattleResult
 from metalab.build.stats import SecondaryStat
-from metalab.effect import Effect
-from metalab.round_record import RoundRecord, PriorityRecord
-from metalab.target import Target
 from metalab.const.action_const import AVAILABLE_ACTIONS
+from metalab.effect import Effect
+from metalab.round_record import PriorityRecord, RoundRecord
+from metalab.target import Target
 
 
 class TestBattleHistoryFormatter:
@@ -23,20 +23,24 @@ class TestBattleHistoryFormatter:
     @staticmethod
     def create_snapshot(damage=4, health=8):
         """Создаёт снимок состояния агента."""
-        return AgentSnapshot({
-            SecondaryStat.HEALTH: health,
-            SecondaryStat.DAMAGE: damage,
-        })
+        return AgentSnapshot(
+            {
+                SecondaryStat.HEALTH: health,
+                SecondaryStat.DAMAGE: damage,
+            }
+        )
 
     @staticmethod
     def create_plan():
         """Создаёт тестовый план с одним действием."""
-        return Plan((
-            PlanStep(
-                action=Action(AVAILABLE_ACTIONS[0], Target.ENEMY),
-                priority=ActionPriority.MEDIUM,
-            ),
-        ))
+        return Plan(
+            (
+                PlanStep(
+                    action=Action(AVAILABLE_ACTIONS[0], Target.ENEMY),
+                    priority=ActionPriority.MEDIUM,
+                ),
+            )
+        )
 
     @staticmethod
     def create_priority_record():
@@ -69,9 +73,7 @@ class TestBattleHistoryFormatter:
             ),
             plan_a=TestBattleHistoryFormatter.create_plan(),
             plan_b=TestBattleHistoryFormatter.create_plan(),
-            priority_records=(
-                TestBattleHistoryFormatter.create_priority_record(),
-            ),
+            priority_records=(TestBattleHistoryFormatter.create_priority_record(),),
             agent_a_after=TestBattleHistoryFormatter.create_snapshot(
                 damage=4,
                 health=6,
@@ -169,9 +171,7 @@ class TestBattleHistoryFormatter:
     def test_format_empty_history(self):
         """Проверяет форматирование боя без истории раундов."""
         history = BattleHistory(rounds=())
-        output = BattleHistoryFormatter().format(
-            self.create_result(history)
-        )
+        output = BattleHistoryFormatter().format(self.create_result(history))
 
         assert "История боя пуста." in output
 
@@ -182,9 +182,7 @@ class TestBattleHistoryFormatter:
 
     def test_format_round_returns_list(self):
         """Проверяет, что форматирование раунда возвращает список строк."""
-        output = BattleHistoryFormatter()._format_round(
-            self.create_record()
-        )
+        output = BattleHistoryFormatter()._format_round(self.create_record())
 
         assert isinstance(output, list)
 
@@ -195,9 +193,7 @@ class TestBattleHistoryFormatter:
 
     def test_format_snapshot_returns_string(self):
         """Проверяет форматирование снимка состояния."""
-        output = BattleHistoryFormatter()._format_snapshot(
-            self.create_snapshot()
-        )
+        output = BattleHistoryFormatter()._format_snapshot(self.create_snapshot())
 
         assert isinstance(output, str)
         assert "HEALTH=8" in output

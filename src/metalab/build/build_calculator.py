@@ -1,5 +1,4 @@
-
-from typing import Iterable
+from collections.abc import Iterable
 
 from metalab.build.primary_build import PrimaryBuild
 from metalab.build.secondary_build import SecondaryBuild
@@ -40,9 +39,7 @@ class BuildCalculator:
             source_value = primary_build.stats.get(dependency.source, 0)
 
             secondary_stats[dependency.target] += (
-                source_value
-                * dependency.coefficient
-                * dependency.multiplier
+                source_value * dependency.coefficient * dependency.multiplier
             )
 
         return SecondaryBuild(stats=secondary_stats)

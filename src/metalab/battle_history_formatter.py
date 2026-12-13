@@ -1,8 +1,7 @@
-
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.battle_result import BattleResult
 from metalab.effect import Effect
-from metalab.round_record import RoundRecord, PriorityRecord
+from metalab.round_record import PriorityRecord, RoundRecord
 
 
 class BattleHistoryFormatter:
@@ -73,13 +72,15 @@ class BattleHistoryFormatter:
         for priority_record in record.priority_records:
             lines.extend(self._format_priority(priority_record))
 
-        lines.extend([
-            "",
-            "СОСТОЯНИЕ ПОСЛЕ РАУНДА",
-            f"  Агент А: {self._format_snapshot(record.agent_a_after)}",
-            f"  Агент Б: {self._format_snapshot(record.agent_b_after)}",
-            "",
-        ])
+        lines.extend(
+            [
+                "",
+                "СОСТОЯНИЕ ПОСЛЕ РАУНДА",
+                f"  Агент А: {self._format_snapshot(record.agent_a_after)}",
+                f"  Агент Б: {self._format_snapshot(record.agent_b_after)}",
+                "",
+            ]
+        )
 
         return lines
 

@@ -1,13 +1,12 @@
-
-from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.actions.action_priority import ActionPriority
+from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.actions.plan import Plan
+from metalab.actions.plan_step import PlanStep
 from metalab.agent import Agent
 from metalab.agent_perspective import AgentPerspective
 from metalab.effect import Effect
 from metalab.round_record import PriorityRecord
 from metalab.target import Target
-from metalab.actions.plan_step import PlanStep
 
 
 class PriorityResolver:
@@ -21,7 +20,7 @@ class PriorityResolver:
 
     def __calculate_effects(
         self,
-        plan_steps:tuple[PlanStep, ...],
+        plan_steps: tuple[PlanStep, ...],
         perspective: AgentPerspective,
     ) -> tuple[Effect, ...]:
         effects: list[Effect] = []

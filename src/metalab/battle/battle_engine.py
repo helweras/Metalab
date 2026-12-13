@@ -1,12 +1,11 @@
-
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.agent import Agent
-from metalab.battle_policies.battle_policy import BattlePolicy
-from metalab.battle_history import BattleHistory
-from metalab.battle_result import BattleResult
-from metalab.battle_rules import BattleRules
 from metalab.battle.priority_resolver import PriorityResolver
 from metalab.battle.round_resolver import RoundResolver
+from metalab.battle_history import BattleHistory
+from metalab.battle_policies.battle_policy import BattlePolicy
+from metalab.battle_result import BattleResult
+from metalab.battle_rules import BattleRules
 
 
 class BattleEngine:
