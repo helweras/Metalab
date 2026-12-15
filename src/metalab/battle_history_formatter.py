@@ -1,6 +1,6 @@
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.battle_result import BattleResult
-from metalab.effect import Effect
+from metalab.effects.effect import Effect
 from metalab.round_record import PriorityRecord, RoundRecord
 
 
@@ -105,7 +105,7 @@ class BattleHistoryFormatter:
 
         return ", ".join(
             f"{attribute.name}={value}"
-            for attribute, value in snapshot.attributes.items()
+            for attribute, value in snapshot.state.items()
         )
 
     @staticmethod

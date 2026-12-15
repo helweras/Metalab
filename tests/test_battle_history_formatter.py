@@ -12,7 +12,7 @@ from metalab.battle_outcome import BattleOutcome
 from metalab.battle_result import BattleResult
 from metalab.build.stats import SecondaryStat
 from metalab.const.action_const import AVAILABLE_ACTIONS
-from metalab.effect import Effect
+from metalab.effects.effect import Effect
 from metalab.round_record import PriorityRecord, RoundRecord
 from metalab.target import Target
 

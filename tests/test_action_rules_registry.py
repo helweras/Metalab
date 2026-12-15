@@ -1,6 +1,6 @@
 import pytest
 
-from metalab.actions.action_rules.attack import AttackRules
+from metalab.actions.action_rules.attack_rules.attack import AttackRules
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.actions.action_type import ActionType
 

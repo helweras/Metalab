@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from metalab.actions.action_priority import ActionPriority
 from metalab.actions.plan import Plan
 from metalab.agent_snapshot import AgentSnapshot
-from metalab.effect import Effect
+from metalab.effects.effect import Effect
 
 
 @dataclass(frozen=True)

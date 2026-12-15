@@ -1,11 +1,11 @@
 import pytest
 
 from metalab.action_result import ActionResult
-from metalab.actions.action_rules.attack import AttackRules
+from metalab.actions.action_rules.attack_rules.attack import AttackRules
 from metalab.agent_perspective import AgentPerspective
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.build.stats import SecondaryStat
-from metalab.effect import Effect
+from metalab.effects.effect import Effect
 from metalab.target import Target
 
 

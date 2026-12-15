@@ -11,7 +11,7 @@ from metalab.build.stats import SecondaryStat
 # Вспомогательная функция-конструктор для чистоты тестов
 def make_snapshot(health: int, damage: int) -> AgentSnapshot:
     return AgentSnapshot(
-        attributes={SecondaryStat.HEALTH: health, SecondaryStat.DAMAGE: damage}
+        state={SecondaryStat.HEALTH: health, SecondaryStat.DAMAGE: damage}
     )
 
 

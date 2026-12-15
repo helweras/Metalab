@@ -1,0 +1,19 @@
+from metalab.action_result import ActionResult
+from metalab.actions.action_rules.base import ActionRules
+from metalab.agent_perspective import AgentPerspective
+from metalab.build.stats import SecondaryStat
+from metalab.effects.effect import Effect
+from metalab.target import Target
+
+
+class UpArmorRules(ActionRules):
+    def calculate_effects(
+            self, state: AgentPerspective, target: Target
+    ) -> tuple[Effect, ...]:
+        own_state = state.own_state.state
+
+        delta = own_state[SecondaryStat.PERCEPTION]
+
+        action_result = ActionResult(SecondaryStat.ARMOR, delta)
+
+        return (Effect(action_result, target),)

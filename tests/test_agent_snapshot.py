@@ -9,40 +9,40 @@ from metalab.build.stats import SecondaryStat
 
 class TestAgentSnapshot:
     def test_init(self):
-        attributes = {SecondaryStat.HEALTH: 100}
+        state = {SecondaryStat.HEALTH: 100}
 
-        snapshot = AgentSnapshot(attributes)
+        snapshot = AgentSnapshot(state)
 
-        assert snapshot.attributes == attributes
+        assert snapshot.state == state
 
-    def test_attributes_is_mapping_proxy(self):
+    def test_state_is_mapping_proxy(self):
         snapshot = AgentSnapshot({SecondaryStat.HEALTH: 100})
 
-        assert isinstance(snapshot.attributes, MappingProxyType)
+        assert isinstance(snapshot.state, MappingProxyType)
 
-    def test_attributes_are_immutable(self):
+    def test_state_are_immutable(self):
         snapshot = AgentSnapshot({SecondaryStat.HEALTH: 100})
 
         with pytest.raises(TypeError):
-            snapshot.attributes[SecondaryStat.HEALTH] = 50
+            snapshot.state[SecondaryStat.HEALTH] = 50
 
     def test_source_mapping_changes_do_not_affect_snapshot(self):
-        attributes = {SecondaryStat.HEALTH: 100}
+        state = {SecondaryStat.HEALTH: 100}
 
-        snapshot = AgentSnapshot(attributes)
-        attributes[SecondaryStat.HEALTH] = 50
+        snapshot = AgentSnapshot(state)
+        state[SecondaryStat.HEALTH] = 50
 
-        assert snapshot.attributes[SecondaryStat.HEALTH] == 100
+        assert snapshot.state[SecondaryStat.HEALTH] == 100
 
     def test_init_copies_source_mapping(self):
-        attributes = {SecondaryStat.HEALTH: 100}
+        state = {SecondaryStat.HEALTH: 100}
 
-        snapshot = AgentSnapshot(attributes)
+        snapshot = AgentSnapshot(state)
 
-        assert snapshot.attributes is not attributes
+        assert snapshot.state is not state
 
     def test_immutable(self):
         snapshot = AgentSnapshot({SecondaryStat.HEALTH: 100})
 
         with pytest.raises(FrozenInstanceError):
-            snapshot.attributes = {SecondaryStat.HEALTH: 50}
+            snapshot.state = {SecondaryStat.HEALTH: 50}

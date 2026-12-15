@@ -4,7 +4,7 @@ import pytest
 
 from metalab.action_result import ActionResult
 from metalab.build.stats import SecondaryStat
-from metalab.effect import Effect
+from metalab.effects.effect import Effect
 from metalab.target import Target
 
 

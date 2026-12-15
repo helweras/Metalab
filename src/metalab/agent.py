@@ -2,7 +2,7 @@ from metalab.action_result import ActionResult
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.build.secondary_build import SecondaryBuild
 from metalab.build.stats import SecondaryStat
-
+from metalab.effects.active_effect import ActiveEffect
 
 class Agent:
     def __init__(self, build: SecondaryBuild) -> None:
@@ -14,6 +14,7 @@ class Agent:
 
         self.build = build
         self.__current_attributes = dict(build.stats)
+        self.__active_effects: list[ActiveEffect] = []
 
     @property
     def is_alive(self) -> bool:
@@ -22,6 +23,18 @@ class Agent:
     @property
     def snapshot(self) -> AgentSnapshot:
         return AgentSnapshot(self.__current_attributes)
+
+    @property
+    def active_effects(self) -> tuple[ActiveEffect, ...]:
+        """Возвращает неизменяемое представление активных эффектов."""
+        return tuple(self.__active_effects)
+
+    def add_effect(self, effect: ActiveEffect) -> None:
+        """Добавляет длительный эффект."""
+
+    def remove_effect(self, effect: ActiveEffect) -> None:
+        """Удаляет длительный эффект."""
+
 
     def apply_action_result(self, action_result: ActionResult) -> None:
         if not isinstance(action_result, ActionResult):

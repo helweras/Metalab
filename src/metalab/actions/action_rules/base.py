@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
 from metalab.agent_perspective import AgentPerspective
-from metalab.effect import Effect
+from metalab.effects.effect import Effect
 from metalab.target import Target
 
 

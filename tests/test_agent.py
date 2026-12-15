@@ -89,7 +89,7 @@ class TestAgent:
 
         agent.apply_action_result(result)
 
-        assert agent.snapshot.attributes[SecondaryStat.ARMOR] == 15
+        assert agent.snapshot.state[SecondaryStat.ARMOR] == 15
 
     def test_apply_action_result_increases_health(self, agent):
         """Проверяет восстановление здоровья."""
@@ -100,7 +100,7 @@ class TestAgent:
 
         agent.apply_action_result(result)
 
-        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 100
+        assert agent.snapshot.state[SecondaryStat.HEALTH] == 100
 
     def test_apply_action_result_decreases_health(self, agent):
         """Проверяет уменьшение здоровья."""
@@ -111,7 +111,7 @@ class TestAgent:
 
         agent.apply_action_result(result)
 
-        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 70
+        assert agent.snapshot.state[SecondaryStat.HEALTH] == 70
 
     def test_health_cannot_exceed_maximum(self, agent):
         """Проверяет верхнюю границу здоровья."""
@@ -122,7 +122,7 @@ class TestAgent:
 
         agent.apply_action_result(result)
 
-        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 100
+        assert agent.snapshot.state[SecondaryStat.HEALTH] == 100
 
     def test_health_cannot_be_negative(self, agent):
         """Проверяет нижнюю границу здоровья."""
@@ -133,7 +133,7 @@ class TestAgent:
 
         agent.apply_action_result(result)
 
-        assert agent.snapshot.attributes[SecondaryStat.HEALTH] == 0
+        assert agent.snapshot.state[SecondaryStat.HEALTH] == 0
         assert not agent.is_alive
 
     def test_apply_invalid_action_result(self, agent):

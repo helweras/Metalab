@@ -7,7 +7,7 @@ from metalab.build.stats import SecondaryStat
 
 @dataclass(frozen=True)
 class AgentSnapshot:
-    attributes: Mapping[SecondaryStat, int]
+    state: Mapping[SecondaryStat, int]
 
     def __post_init__(self):
-        object.__setattr__(self, "attributes", MappingProxyType(dict(self.attributes)))
+        object.__setattr__(self, "state", MappingProxyType(dict(self.state)))
