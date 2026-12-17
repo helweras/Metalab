@@ -21,6 +21,7 @@ from metalab.actions.plan_step import PlanStep
 from metalab.target import Target
 
 ATTACK = Plan(
+    name="Обычная атака",
     planned_actions=(
         PlanStep(
             action=Action(action_type=ActionType.ATTACK, target=Target.ENEMY),
@@ -30,6 +31,7 @@ ATTACK = Plan(
 )
 
 CAUTION_ATTACK = Plan(
+    name="Осторожная атака",
     planned_actions=(
         PlanStep(
             action=Action(action_type=ActionType.UP_ARMOR, target=Target.SELF),
@@ -48,6 +50,7 @@ CAUTION_ATTACK = Plan(
 
 
 MINDLESS_ATTACK = Plan(
+    name="Безумная атака",
     planned_actions=(
         PlanStep(
             action=Action(action_type=ActionType.SELF_DAMAGE, target=Target.SELF),

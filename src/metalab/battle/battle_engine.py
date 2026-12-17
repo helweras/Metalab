@@ -6,6 +6,7 @@ from metalab.battle_history import BattleHistory
 from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.battle_result import BattleResult
 from metalab.battle_rules import BattleRules
+from metalab.battle.effect_resolver import EffectResolver
 
 
 class BattleEngine:
@@ -23,8 +24,9 @@ class BattleEngine:
             raise TypeError("battle_rules must be a BattleRules")
 
         priority_resolver = PriorityResolver(action_rules)
+        effect_resolver = EffectResolver()
 
-        self.__round_resolver = RoundResolver(priority_resolver)
+        self.__round_resolver = RoundResolver(priority_resolver, effect_resolver)
         self.__battle_rules = battle_rules
 
     def start_battle(

@@ -1,5 +1,7 @@
 from metalab.agent_snapshot import AgentSnapshot
 from metalab.battle_result import BattleResult
+from metalab.build.primary_build import PrimaryBuild
+from metalab.build.stats import PrimaryStat
 from metalab.effects.effect import Effect
 from metalab.round_record import PriorityRecord, RoundRecord
 
@@ -7,8 +9,13 @@ from metalab.round_record import PriorityRecord, RoundRecord
 class BattleHistoryFormatter:
     """Форматирует результат и историю боя в текстовый вид."""
 
-    def format(self, result: BattleResult) -> str:
-        """Форматирует результат и всю историю боя."""
+    def format(
+        self,
+        result: BattleResult,
+        agent_a_build: PrimaryBuild,
+        agent_b_build: PrimaryBuild,
+    ) -> str:
+        """Форматирует результат, билды и всю историю боя."""
 
         if not isinstance(result, BattleResult):
             raise TypeError("result должен иметь тип BattleResult")
@@ -17,6 +24,10 @@ class BattleHistoryFormatter:
             "========== РЕЗУЛЬТАТ БОЯ ==========",
             f"Исход: {result.outcome.name}",
             f"Раундов проведено: {result.rounds_played}",
+            "",
+            "ОСНОВНЫЕ ХАРАКТЕРИСТИКИ АГЕНТОВ",
+            f"  Агент А: {self._format_primary_build(agent_a_build)}",
+            f"  Агент Б: {self._format_primary_build(agent_b_build)}",
             "",
             "ФИНАЛЬНОЕ СОСТОЯНИЕ АГЕНТОВ",
             f"  Агент А: {self._format_snapshot(result.agent_a_state)}",
@@ -50,7 +61,7 @@ class BattleHistoryFormatter:
             f"  Агент А: {self._format_snapshot(record.agent_a_before)}",
             f"  Агент Б: {self._format_snapshot(record.agent_b_before)}",
             "",
-            "ПЛАН АГЕНТА А",
+            f"ПЛАН АГЕНТА А ---- {record.plan_a.name}",
         ]
 
         for step in record.plan_a.planned_actions:
@@ -60,7 +71,7 @@ class BattleHistoryFormatter:
                 f"-> {step.action.target.name}"
             )
 
-        lines.extend(["", "ПЛАН АГЕНТА Б"])
+        lines.extend(["", f"ПЛАН АГЕНТА Б ---- {record.plan_b.name}"])
 
         for step in record.plan_b.planned_actions:
             lines.append(
@@ -95,6 +106,18 @@ class BattleHistoryFormatter:
             "  Эффекты агента Б:",
             f"    {self._format_effects(record.effects_b)}",
         ]
+
+    @staticmethod
+    def _format_primary_build(build: PrimaryBuild) -> str:
+        """Форматирует билд первичных характеристик."""
+
+        if not isinstance(build, PrimaryBuild):
+            raise TypeError("build должен иметь тип PrimaryBuild")
+
+        return ", ".join(
+            f"{stat.name}={build.stats.get(stat, 0)}"
+            for stat in PrimaryStat
+        )
 
     @staticmethod
     def _format_snapshot(snapshot: AgentSnapshot) -> str:

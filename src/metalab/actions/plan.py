@@ -6,6 +6,7 @@ from metalab.actions.plan_step import PlanStep
 
 @dataclass(frozen=True)
 class Plan:
+    name: str
     planned_actions: tuple[PlanStep, ...]
 
     def get_actions_by_priority(
