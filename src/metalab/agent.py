@@ -3,6 +3,7 @@ from metalab.agent_snapshot import AgentSnapshot
 from metalab.build.secondary_build import SecondaryBuild
 from metalab.build.stats import SecondaryStat
 from metalab.effects.active_effect import ActiveEffect
+from metalab.effects.active_effect_snapshot import ActiveEffectSnapshot
 
 class Agent:
     def __init__(self, build: SecondaryBuild) -> None:
@@ -22,7 +23,10 @@ class Agent:
 
     @property
     def snapshot(self) -> AgentSnapshot:
-        return AgentSnapshot(self.__current_attributes)
+        return AgentSnapshot(
+            state=self.__current_attributes,
+            active_effects=self.get_active_effects_snapshot(),
+        )
 
     @property
     def active_effects(self) -> tuple[ActiveEffect, ...]:
@@ -30,11 +34,25 @@ class Agent:
         return tuple(self.__active_effects)
 
     def add_effect(self, effect: ActiveEffect) -> None:
-        """Добавляет длительный эффект."""
+        if not isinstance(effect, ActiveEffect):
+            raise TypeError("effect должен быть ActiveEffect")
+
+        self.__active_effects.append(effect)
 
     def remove_effect(self, effect: ActiveEffect) -> None:
         """Удаляет длительный эффект."""
+        self.__active_effects.remove(effect)
 
+    def get_active_effects_snapshot(
+            self,
+    ) -> tuple[ActiveEffectSnapshot, ...]:
+        return tuple(
+            ActiveEffectSnapshot(
+                effect=effect.effect,
+                remaining_duration=effect.remaining_duration,
+            )
+            for effect in self.__active_effects
+        )
 
     def apply_action_result(self, action_result: ActionResult) -> None:
         if not isinstance(action_result, ActionResult):

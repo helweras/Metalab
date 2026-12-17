@@ -38,4 +38,4 @@ class ActiveEffect:
     @property
     def is_expired(self) -> bool:
         """Показывает, завершилось ли действие эффекта."""
-        return self.remaining_duration == 0
+        return self.remaining_duration <= 0

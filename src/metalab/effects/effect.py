@@ -42,6 +42,12 @@ class InstantEffect(Effect):
 class PersistentEffect(Effect):
     duration: int
 
+    def create_reversal_result(self) -> ActionResult:
+        return ActionResult(
+            value=-self.action_result.value,
+            attribute=self.action_result.attribute,
+        )
+
 
 @dataclass(frozen=True)
 class PeriodicEffect(Effect):
