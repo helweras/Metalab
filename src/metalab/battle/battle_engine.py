@@ -7,6 +7,7 @@ from metalab.battle_policies.battle_policy import BattlePolicy
 from metalab.battle_result import BattleResult
 from metalab.battle_rules import BattleRules
 from metalab.battle.effect_resolver import EffectResolver
+from metalab.tournament_participant import TournamentParticipant
 
 
 class BattleEngine:
@@ -30,28 +31,26 @@ class BattleEngine:
         self.__battle_rules = battle_rules
 
     def start_battle(
-        self,
-        agent_a: Agent,
-        agent_b: Agent,
-        policy_a: BattlePolicy,
-        policy_b: BattlePolicy,
+            self,
+            participant_a: TournamentParticipant,
+            participant_b: TournamentParticipant,
     ) -> BattleResult:
-        """Проводит бой и возвращает результат с историей."""
+        """Проводит бой между участниками и возвращает результат с историей."""
 
-        if not isinstance(agent_a, Agent):
-            raise TypeError("agent_a must be an Agent")
+        if not isinstance(participant_a, TournamentParticipant):
+            raise TypeError("participant_a должен быть TournamentParticipant")
 
-        if not isinstance(agent_b, Agent):
-            raise TypeError("agent_b must be an Agent")
+        if not isinstance(participant_b, TournamentParticipant):
+            raise TypeError("participant_b должен быть TournamentParticipant")
 
-        if not isinstance(policy_a, BattlePolicy):
-            raise TypeError("policy_a must be an AgentPolicy")
+        if participant_a is participant_b:
+            raise ValueError("Участник не может сражаться сам с собой")
 
-        if not isinstance(policy_b, BattlePolicy):
-            raise TypeError("policy_b must be an AgentPolicy")
+        agent_a = participant_a.agent
+        agent_b = participant_b.agent
 
-        if agent_a is agent_b:
-            raise ValueError("An agent cannot fight itself")
+        policy_a = participant_a.battle_policy
+        policy_b = participant_b.battle_policy
 
         round_records = []
         current_round = 0
