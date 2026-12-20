@@ -1,4 +1,3 @@
-
 from metalab.actions.action_rules_registry import ActionRulesRegistry
 from metalab.actions.plans.attack import ATTACK, CAUTION_ATTACK, MINDLESS_ATTACK
 from metalab.agent import Agent
@@ -11,8 +10,22 @@ from metalab.build.build_calculator import BuildCalculator
 from metalab.build.const import STAT_DEPENDENCIES
 from metalab.build_policies.random_build_policy import RandomBuildPolicy
 from metalab.tournament_participant import TournamentParticipant
+from metalab.build.stats import PrimaryStat
+from metalab.build.primary_build import PrimaryBuild
 
+build_1 = {
+    PrimaryStat.AGILITY: 6,
+    PrimaryStat.STRENGTH: 2,
+    PrimaryStat.ENDURANCE: 2
+}
 
+build_2 = {
+    PrimaryStat.AGILITY: 3,
+    PrimaryStat.STRENGTH: 6,
+    PrimaryStat.ENDURANCE: 1
+}
+primary_build_a = PrimaryBuild(build_1)
+primary_build_b = PrimaryBuild(build_2)
 # Создаём калькулятор билдов.
 build_calculator = BuildCalculator(STAT_DEPENDENCIES)
 
@@ -21,8 +34,8 @@ build_policy_a = RandomBuildPolicy(total_points=10, name="build_1")
 build_policy_b = RandomBuildPolicy(total_points=10, name="build_2")
 
 # Формируем билды.
-primary_build_a = build_policy_a.create_build()
-primary_build_b = build_policy_b.create_build()
+# primary_build_a = build_policy_a.create_build()
+# primary_build_b = build_policy_b.create_build()
 
 secondary_build_a = build_calculator.calculate(primary_build_a)
 secondary_build_b = build_calculator.calculate(primary_build_b)

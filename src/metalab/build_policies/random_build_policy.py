@@ -24,7 +24,7 @@ class RandomBuildPolicy(BuildPolicy):
         return self.__name
 
     def create_build(self) -> PrimaryBuild:
-        stats = {stat: 0 for stat in PrimaryStat}
+        stats = {stat: 1 for stat in PrimaryStat}
 
         for _ in range(self.__total_points):
             stat = random.choice(tuple(PrimaryStat))

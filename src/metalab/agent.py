@@ -68,6 +68,7 @@ class Agent:
 
         if attribute == SecondaryStat.HEALTH:
             max_health = self.build.stats[SecondaryStat.HEALTH]
-            new_value = max(0, min(new_value, max_health))
+            if new_value > max_health:
+                new_value = max_health
 
         self.__current_attributes[attribute] = new_value
