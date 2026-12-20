@@ -1,24 +1,45 @@
 import pytest
 
 from metalab.actions.action_rules.base import ActionRules
+from metalab.agent_perspective import AgentPerspective
+from metalab.target import Target
 
 
 class TestActionRules:
+    """Тесты абстрактного класса правил действий."""
+
     def test_cannot_instantiate_abstract_class(self):
+        """Проверяет запрет создания экземпляра абстрактного класса."""
         with pytest.raises(TypeError):
             ActionRules()
 
-    def test_cannot_instantiate_incomplete_subclass(self):
-        class IncompleteRules(ActionRules):
-            pass
+    def test_subclass_without_implementation_is_abstract(self):
+        """Проверяет обязательность реализации calculate_effects."""
+
+        class IncompleteActionRules(ActionRules):
+            """Неполная реализация правил действия."""
 
         with pytest.raises(TypeError):
-            IncompleteRules()
+            IncompleteActionRules()
 
-    def test_can_instantiate_complete_subclass(self):
-        class CompleteRules(ActionRules):
-            def calculate_effects(self, state, target):
-                pass
+    def test_subclass_with_implementation_can_be_instantiated(self):
+        """Проверяет создание экземпляра с реализованным методом."""
 
-        action_rules = CompleteRules()
-        assert isinstance(action_rules, CompleteRules)
+        class ConcreteActionRules(ActionRules):
+            """Тестовая реализация правил действия."""
+
+            def calculate_effects(
+                self,
+                state: AgentPerspective,
+                target: Target,
+            ) -> tuple:
+                """Возвращает пустой набор эффектов."""
+                return ()
+
+        rules = ConcreteActionRules()
+
+        assert isinstance(rules, ActionRules)
+
+    def test_calculate_effects_is_abstract(self):
+        """Проверяет наличие абстрактного метода."""
+        assert ActionRules.__abstractmethods__ == {"calculate_effects"}

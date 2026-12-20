@@ -1,4 +1,3 @@
-from contextlib import nullcontext as does_not_raise
 from dataclasses import FrozenInstanceError
 
 import pytest
@@ -8,45 +7,49 @@ from metalab.agent_snapshot import AgentSnapshot
 from metalab.build.stats import SecondaryStat
 
 
-# Вспомогательная функция-конструктор для чистоты тестов
-def make_snapshot(health: int, damage: int) -> AgentSnapshot:
+@pytest.fixture
+def own_state():
+    """Создаёт снимок собственного состояния."""
     return AgentSnapshot(
-        state={SecondaryStat.HEALTH: health, SecondaryStat.DAMAGE: damage}
+        state={SecondaryStat.HEALTH: 100},
+        active_effects=(),
     )
 
 
 @pytest.fixture
-def own_snapshot() -> AgentSnapshot:
-    return make_snapshot(health=5, damage=6)
-
-
-@pytest.fixture
-def enemy_snapshot() -> AgentSnapshot:
-    return make_snapshot(health=3, damage=8)
-
-
-class TestAgentState:
-    @pytest.mark.parametrize(
-        "own_snap, enemy_snap, expectation",
-        [
-            (make_snapshot(5, 6), make_snapshot(3, 8), does_not_raise()),
-            (make_snapshot(1, 6), make_snapshot(3, 0), does_not_raise()),
-            ((4, 7), make_snapshot(3, 8), pytest.raises(TypeError)),
-            (make_snapshot(3, 8), (3, 8), pytest.raises(TypeError)),
-        ],
+def enemy_state():
+    """Создаёт снимок состояния противника."""
+    return AgentSnapshot(
+        state={SecondaryStat.HEALTH: 80},
+        active_effects=(),
     )
-    def test_init_agent_state(
-        self, own_snap: AgentSnapshot, enemy_snap: AgentSnapshot, expectation
-    ):
-        with expectation:
-            agent_state = AgentPerspective(own_snap, enemy_snap)
-            assert agent_state.own_state == own_snap
-            assert agent_state.enemy_state == enemy_snap
 
-    def test_immutable_state(self, own_snapshot, enemy_snapshot):
-        agent_state = AgentPerspective(
-            own_state=own_snapshot, enemy_state=enemy_snapshot
-        )
+
+class TestAgentPerspective:
+    """Тесты перспективы агента."""
+
+    def test_creates_perspective(self, own_state, enemy_state):
+        """Проверяет создание перспективы с корректными снимками."""
+        perspective = AgentPerspective(own_state, enemy_state)
+
+        assert perspective.own_state is own_state
+        assert perspective.enemy_state is enemy_state
+
+    @pytest.mark.parametrize("field", ["own_state", "enemy_state"])
+    def test_rejects_invalid_snapshot(self, field, own_state, enemy_state):
+        """Проверяет отклонение некорректного типа снимка."""
+        values = {
+            "own_state": own_state,
+            "enemy_state": enemy_state,
+        }
+        values[field] = {}
+
+        with pytest.raises(TypeError):
+            AgentPerspective(**values)
+
+    def test_is_frozen(self, own_state, enemy_state):
+        """Проверяет невозможность изменения полей перспективы."""
+        perspective = AgentPerspective(own_state, enemy_state)
 
         with pytest.raises(FrozenInstanceError):
-            agent_state.own_state = enemy_snapshot
+            perspective.own_state = enemy_state

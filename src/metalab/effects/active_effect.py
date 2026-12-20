@@ -4,7 +4,6 @@ from metalab.effects.effect import PersistentEffect, PeriodicEffect
 
 
 @dataclass
-@dataclass
 class ActiveEffect:
     """Экземпляр активного длительного эффекта."""
 

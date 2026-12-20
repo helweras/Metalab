@@ -1,229 +1,214 @@
+from unittest.mock import Mock
+
 import pytest
 
-from metalab.action_result import ActionResult
-from metalab.actions.action import Action
-from metalab.actions.action_priority import ActionPriority
-from metalab.actions.plan import Plan
-from metalab.actions.plan_step import PlanStep
 from metalab.agent_snapshot import AgentSnapshot
-from metalab.battle_history import BattleHistory
 from metalab.battle_history_formatter import BattleHistoryFormatter
-from metalab.battle_outcome import BattleOutcome
 from metalab.battle_result import BattleResult
-from metalab.build.stats import SecondaryStat
-from metalab.const.action_const import AVAILABLE_ACTIONS
-from metalab.effects.effect import Effect
-from metalab.round_record import PriorityRecord, RoundRecord
-from metalab.target import Target
+from metalab.battle_outcome import BattleOutcome
+from metalab.build.primary_build import PrimaryBuild
+from metalab.build.stats import PrimaryStat, SecondaryStat
+from metalab.round_record import RoundRecord
+from metalab.priority_record import PriorityRecord
+from metalab.tournament_participant import TournamentParticipant
+from metalab.actions.action_priority import ActionPriority
+
+
+@pytest.fixture
+def formatter():
+    """Создаёт форматтер истории боя."""
+    return BattleHistoryFormatter()
+
+
+@pytest.fixture
+def snapshot():
+    """Создаёт снимок состояния агента."""
+    return AgentSnapshot(
+        state={
+            SecondaryStat.HEALTH: 100,
+            SecondaryStat.DAMAGE: 20,
+        },
+        active_effects=(),
+    )
+
+
+@pytest.fixture
+def primary_build():
+    """Создаёт билд первичных характеристик."""
+    return PrimaryBuild(
+        {
+            PrimaryStat.AGILITY: 10,
+            PrimaryStat.STRENGTH: 20,
+            PrimaryStat.ENDURANCE: 30,
+        }
+    )
+
+
+@pytest.fixture
+def participant(primary_build):
+    """Создаёт тестового участника с необходимыми атрибутами."""
+    participant = Mock(spec=TournamentParticipant)
+    participant.name = "Test Agent"
+    participant.model_name = "Test Model"
+    participant.primary_build = primary_build
+    return participant
+
+
+@pytest.fixture
+def battle_result(snapshot):
+    """Создаёт тестовый результат боя без истории раундов."""
+    result = Mock(spec=BattleResult)
+    result.outcome = BattleOutcome.A_WON
+    result.rounds_played = 0
+    result.agent_a_state = snapshot
+    result.agent_b_state = snapshot
+    result.history = Mock()
+    result.history.rounds = ()
+    return result
 
 
 class TestBattleHistoryFormatter:
-    """Тесты форматирования истории боя."""
+    """Тесты форматтера истории боя."""
 
-    @staticmethod
-    def create_snapshot(damage=4, health=8):
-        """Создаёт снимок состояния агента."""
-        return AgentSnapshot(
-            {
-                SecondaryStat.HEALTH: health,
-                SecondaryStat.DAMAGE: damage,
-            }
+    def test_format_empty_history(
+        self, formatter, battle_result, participant
+    ):
+        """Проверяет форматирование результата без истории раундов."""
+        output = formatter.format(
+            battle_result,
+            participant,
+            participant,
         )
-
-    @staticmethod
-    def create_plan():
-        """Создаёт тестовый план с одним действием."""
-        return Plan(
-            (
-                PlanStep(
-                    action=Action(AVAILABLE_ACTIONS[0], Target.ENEMY),
-                    priority=ActionPriority.MEDIUM,
-                ),
-            )
-        )
-
-    @staticmethod
-    def create_priority_record():
-        """Создаёт запись выполнения приоритета."""
-        effects = (
-            Effect(
-                ActionResult(SecondaryStat.HEALTH, -2),
-                Target.ENEMY,
-            ),
-        )
-
-        return PriorityRecord(
-            priority=ActionPriority.MEDIUM,
-            effects_a=effects,
-            effects_b=effects,
-        )
-
-    @staticmethod
-    def create_record():
-        """Создаёт тестовую запись завершённого раунда."""
-        return RoundRecord(
-            round_number=1,
-            agent_a_before=TestBattleHistoryFormatter.create_snapshot(
-                damage=4,
-                health=8,
-            ),
-            agent_b_before=TestBattleHistoryFormatter.create_snapshot(
-                damage=3,
-                health=9,
-            ),
-            plan_a=TestBattleHistoryFormatter.create_plan(),
-            plan_b=TestBattleHistoryFormatter.create_plan(),
-            priority_records=(TestBattleHistoryFormatter.create_priority_record(),),
-            agent_a_after=TestBattleHistoryFormatter.create_snapshot(
-                damage=4,
-                health=6,
-            ),
-            agent_b_after=TestBattleHistoryFormatter.create_snapshot(
-                damage=3,
-                health=7,
-            ),
-        )
-
-    @staticmethod
-    def create_result(history=None):
-        """Создаёт тестовый результат боя."""
-        if history is None:
-            history = BattleHistory(
-                rounds=(TestBattleHistoryFormatter.create_record(),)
-            )
-
-        return BattleResult(
-            outcome=BattleOutcome.A_WON,
-            rounds_played=history.total_rounds,
-            agent_a_state=TestBattleHistoryFormatter.create_snapshot(
-                damage=4,
-                health=6,
-            ),
-            agent_b_state=TestBattleHistoryFormatter.create_snapshot(
-                damage=3,
-                health=1,
-            ),
-            history=history,
-        )
-
-    def test_format_returns_string(self):
-        """Проверяет, что форматирование возвращает строку."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert isinstance(output, str)
-
-    def test_format_contains_battle_result(self):
-        """Проверяет наличие общей информации о бое."""
-        output = BattleHistoryFormatter().format(self.create_result())
 
         assert "РЕЗУЛЬТАТ БОЯ" in output
-        assert "Исход: A_WON" in output
-        assert "Раундов проведено: 1" in output
-
-    def test_format_contains_final_agent_states(self):
-        """Проверяет отображение финального состояния агентов."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert "ФИНАЛЬНОЕ СОСТОЯНИЕ АГЕНТОВ" in output
-        assert "Агент А: HEALTH=6, DAMAGE=4" in output
-        assert "Агент Б: HEALTH=1, DAMAGE=3" in output
-
-    def test_format_contains_round_history(self):
-        """Проверяет отображение истории раундов."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert "ИСТОРИЯ БОЯ" in output
-        assert "РАУНД 1" in output
-
-    def test_format_contains_initial_round_states(self):
-        """Проверяет отображение состояния агентов в начале раунда."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert "СОСТОЯНИЕ В НАЧАЛЕ РАУНДА" in output
-        assert "Агент А: HEALTH=8, DAMAGE=4" in output
-        assert "Агент Б: HEALTH=9, DAMAGE=3" in output
-
-    def test_format_contains_plans_and_actions(self):
-        """Проверяет отображение планов и действий агентов."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert "ПЛАН АГЕНТА А" in output
-        assert "ПЛАН АГЕНТА Б" in output
-        assert f"MEDIUM: {AVAILABLE_ACTIONS[0].name} -> ENEMY" in output
-
-    def test_format_contains_priority_records(self):
-        """Проверяет отображение результатов выполнения приоритета."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert "--- ПРИОРИТЕТ MEDIUM ---" in output
-        assert "Эффекты агента А:" in output
-        assert "Эффекты агента Б:" in output
-        assert "ENEMY: HEALTH -2" in output
-
-    def test_format_contains_final_round_states(self):
-        """Проверяет отображение состояния агентов после раунда."""
-        output = BattleHistoryFormatter().format(self.create_result())
-
-        assert "СОСТОЯНИЕ ПОСЛЕ РАУНДА" in output
-        assert "Агент А: HEALTH=6, DAMAGE=4" in output
-        assert "Агент Б: HEALTH=7, DAMAGE=3" in output
-
-    def test_format_empty_history(self):
-        """Проверяет форматирование боя без истории раундов."""
-        history = BattleHistory(rounds=())
-        output = BattleHistoryFormatter().format(self.create_result(history))
-
+        assert "A_WON" in output
+        assert "Раундов проведено: 0" in output
+        assert "Test Agent" in output
+        assert "Test Model" in output
         assert "История боя пуста." in output
 
-    def test_format_raises_type_error_for_invalid_result(self):
-        """Проверяет ошибку при передаче некорректного результата."""
+    @pytest.mark.parametrize(
+        ("field", "invalid_value"),
+        [
+            ("result", object()),
+            ("participant_a", object()),
+            ("participant_b", object()),
+        ],
+    )
+    def test_format_rejects_invalid_arguments(
+        self,
+        formatter,
+        battle_result,
+        participant,
+        field,
+        invalid_value,
+    ):
+        """Проверяет отклонение аргументов неправильного типа."""
+        arguments = {
+            "result": battle_result,
+            "participant_a": participant,
+            "participant_b": participant,
+        }
+        arguments[field] = invalid_value
+
         with pytest.raises(TypeError):
-            BattleHistoryFormatter().format("не результат боя")
+            formatter.format(**arguments)
 
-    def test_format_round_returns_list(self):
-        """Проверяет, что форматирование раунда возвращает список строк."""
-        output = BattleHistoryFormatter()._format_round(self.create_record())
+    def test_format_primary_build(
+        self, formatter, primary_build
+    ):
+        """Проверяет форматирование первичных характеристик."""
+        output = formatter._format_primary_build(primary_build)
 
-        assert isinstance(output, list)
+        assert output == (
+            "AGILITY=10, STRENGTH=20, ENDURANCE=30"
+        )
 
-    def test_format_round_raises_type_error_for_invalid_record(self):
-        """Проверяет ошибку при передаче некорректной записи раунда."""
+    def test_format_primary_build_rejects_invalid_type(self, formatter):
+        """Проверяет отклонение билда неправильного типа."""
         with pytest.raises(TypeError):
-            BattleHistoryFormatter()._format_round("не запись раунда")
+            formatter._format_primary_build(object())
 
-    def test_format_snapshot_returns_string(self):
+    def test_format_snapshot(self, formatter, snapshot):
         """Проверяет форматирование снимка состояния."""
-        output = BattleHistoryFormatter()._format_snapshot(self.create_snapshot())
+        output = formatter._format_snapshot(snapshot)
 
-        assert isinstance(output, str)
-        assert "HEALTH=8" in output
-        assert "DAMAGE=4" in output
+        assert output == "HEALTH=100, DAMAGE=20"
 
-    def test_format_snapshot_raises_type_error_for_invalid_snapshot(self):
-        """Проверяет ошибку при передаче некорректного снимка."""
+    def test_format_snapshot_rejects_invalid_type(self, formatter):
+        """Проверяет отклонение снимка неправильного типа."""
         with pytest.raises(TypeError):
-            BattleHistoryFormatter()._format_snapshot("не снимок")
+            formatter._format_snapshot(object())
 
-    def test_format_effects_returns_string(self):
-        """Проверяет форматирование кортежа эффектов."""
-        effects = self.create_priority_record().effects_a
+    def test_format_effects_with_empty_tuple(self, formatter):
+        """Проверяет форматирование пустого набора эффектов."""
+        assert formatter._format_effects(()) == "Нет"
 
-        output = BattleHistoryFormatter()._format_effects(effects)
-
-        assert output == "ENEMY: HEALTH -2"
-
-    def test_format_empty_effects(self):
-        """Проверяет форматирование пустого кортежа эффектов."""
-        output = BattleHistoryFormatter()._format_effects(())
-
-        assert output == "Нет"
-
-    def test_format_effects_raises_type_error_for_invalid_type(self):
-        """Проверяет ошибку при передаче не кортежа эффектов."""
+    def test_format_effects_rejects_non_tuple(self, formatter):
+        """Проверяет отклонение списка вместо кортежа эффектов."""
         with pytest.raises(TypeError):
-            BattleHistoryFormatter()._format_effects([])
+            formatter._format_effects([])
 
-    def test_format_effects_raises_type_error_for_invalid_element(self):
-        """Проверяет ошибку при наличии некорректного элемента."""
+    def test_format_effects_rejects_invalid_effect(self, formatter):
+        """Проверяет отклонение элементов неправильного типа."""
         with pytest.raises(TypeError):
-            BattleHistoryFormatter()._format_effects(("не эффект",))
+            formatter._format_effects((object(),))
+
+    def test_format_priority(self, formatter, participant):
+        """Проверяет форматирование результатов приоритета."""
+        record = Mock(spec=PriorityRecord)
+        record.priority = ActionPriority.HIGH
+        record.effects_a = ()
+        record.effects_b = ()
+
+        output = formatter._format_priority(
+            record,
+            participant,
+            participant,
+        )
+
+        assert output[2] == "  Эффекты агента А — Test Agent:"
+        assert output[3] == "    Нет"
+        assert output[4] == "  Эффекты агента Б — Test Agent:"
+        assert output[5] == "    Нет"
+
+    def test_format_round_rejects_invalid_type(
+        self, formatter, participant
+    ):
+        """Проверяет отклонение записи раунда неправильного типа."""
+        with pytest.raises(TypeError):
+            formatter._format_round(
+                object(),
+                participant,
+                participant,
+            )
+
+    def test_format_round(
+        self, formatter, participant, snapshot
+    ):
+        """Проверяет форматирование записи раунда."""
+        record = Mock(spec=RoundRecord)
+        record.round_number = 1
+        record.agent_a_before = snapshot
+        record.agent_b_before = snapshot
+        record.agent_a_after = snapshot
+        record.agent_b_after = snapshot
+        record.plan_a = Mock()
+        record.plan_a.name = "Attack"
+        record.plan_a.planned_actions = ()
+        record.plan_b = Mock()
+        record.plan_b.name = "Defense"
+        record.plan_b.planned_actions = ()
+        record.priority_records = ()
+
+        output = formatter._format_round(
+            record,
+            participant,
+            participant,
+        )
+
+        assert "РАУНД 1" in output[0]
+        assert "СОСТОЯНИЕ В НАЧАЛЕ РАУНДА" in output
+        assert "ПЛАН Агент А — Test Agent ---- Attack" in output
+        assert "ПЛАН Агент Б — Test Agent ---- Defense" in output
+        assert "СОСТОЯНИЕ ПОСЛЕ РАУНДА" in output

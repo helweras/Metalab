@@ -48,7 +48,7 @@ battle_policy_b = RandomBattlePolicy(plans, name="battle_2")
 
 # Создаём участников турнира.
 participant_a = TournamentParticipant(
-    name="participant_a",
+    name="Petya",
     model_name=f"{build_policy_a.name} + {battle_policy_a.name}",
     primary_build=primary_build_a,
     secondary_build=secondary_build_a,
@@ -57,7 +57,7 @@ participant_a = TournamentParticipant(
 )
 
 participant_b = TournamentParticipant(
-    name="participant_b",
+    name="Kirill",
     model_name=f"{build_policy_b.name} + {battle_policy_b.name}",
     primary_build=primary_build_b,
     secondary_build=secondary_build_b,
@@ -95,7 +95,7 @@ print(f"Модель B: {participant_b.model_name}")
 print(
     formatter.format(
         result,
-        participant_a.primary_build,
-        participant_b.primary_build,
+        participant_a,
+        participant_b,
     )
 )

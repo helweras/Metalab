@@ -5,7 +5,7 @@ from metalab.actions.plan_step import PlanStep
 from metalab.agent import Agent
 from metalab.agent_perspective import AgentPerspective
 from metalab.effects.effect import Effect
-from metalab.round_record import PriorityRecord
+from metalab.priority_record import PriorityRecord
 from metalab.target import Target
 
 

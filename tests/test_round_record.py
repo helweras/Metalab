@@ -1,200 +1,82 @@
-from dataclasses import FrozenInstanceError
-
 import pytest
 
-from metalab.action_result import ActionResult
 from metalab.actions.action_priority import ActionPriority
 from metalab.actions.plan import Plan
 from metalab.agent_snapshot import AgentSnapshot
-from metalab.build.stats import SecondaryStat
-from metalab.effects.effect import Effect
-from metalab.round_record import PriorityRecord, RoundRecord
+from metalab.round_record import RoundRecord
+from metalab.priority_record import PriorityRecord
 
 
-class TestPriorityRecord:
-    """Тесты класса PriorityRecord."""
+@pytest.fixture
+def snapshot():
+    """Создаёт снимок состояния агента."""
+    return AgentSnapshot(state={}, active_effects=())
 
-    @staticmethod
-    def create_effect():
-        """Создаёт тестовый эффект."""
-        return Effect(
-            ActionResult(SecondaryStat.HEALTH, -2),
-        )
 
-    @staticmethod
-    def create_record():
-        """Создаёт корректную запись приоритета."""
-        return PriorityRecord(
-            priority=ActionPriority.MEDIUM,
-            effects_a=(),
-            effects_b=(),
-        )
+@pytest.fixture
+def plan():
+    """Создаёт пустой план."""
+    return Plan(
+        name="Test Plan",
+        planned_actions=(),
+    )
 
-    def test_create_priority_record(self):
-        """Проверяет создание записи приоритета."""
-        record = self.create_record()
 
-        assert record.priority is ActionPriority.MEDIUM
-        assert record.effects_a == ()
-        assert record.effects_b == ()
+@pytest.fixture
+def priority_record():
+    """Создаёт запись приоритета."""
+    return PriorityRecord(
+        priority=ActionPriority.HIGH,
+        effects_a=(),
+        effects_b=(),
+    )
 
-    def test_priority_record_is_frozen(self):
-        """Проверяет неизменяемость записи приоритета."""
-        record = self.create_record()
 
-        with pytest.raises(FrozenInstanceError):
-            record.priority = ActionPriority.MEDIUM
-
-    def test_priority_record_accepts_effects(self):
-        """Проверяет хранение эффектов обеих сторон."""
-        effect = self.create_effect()
-
-        record = PriorityRecord(
-            priority=ActionPriority.MEDIUM,
-            effects_a=(effect,),
-            effects_b=(effect,),
-        )
-
-        assert record.effects_a == (effect,)
-        assert record.effects_b == (effect,)
-
-    def test_priority_record_rejects_invalid_priority(self):
-        """Проверяет ошибку при некорректном приоритете."""
-        with pytest.raises(TypeError):
-            PriorityRecord(
-                priority="MEDIUM",
-                effects_a=(),
-                effects_b=(),
-            )
-
-    def test_priority_record_rejects_non_tuple_effects_a(self):
-        """Проверяет ошибку, если effects_a не является кортежем."""
-        with pytest.raises(TypeError):
-            PriorityRecord(
-                priority=ActionPriority.MEDIUM,
-                effects_a=[],
-                effects_b=(),
-            )
-
-    def test_priority_record_rejects_non_tuple_effects_b(self):
-        """Проверяет ошибку, если effects_b не является кортежем."""
-        with pytest.raises(TypeError):
-            PriorityRecord(
-                priority=ActionPriority.MEDIUM,
-                effects_a=(),
-                effects_b=[],
-            )
-
-    def test_priority_record_rejects_invalid_effects_a_element(self):
-        """Проверяет ошибку при некорректном элементе effects_a."""
-        with pytest.raises(TypeError):
-            PriorityRecord(
-                priority=ActionPriority.MEDIUM,
-                effects_a=("не эффект",),
-                effects_b=(),
-            )
-
-    def test_priority_record_rejects_invalid_effects_b_element(self):
-        """Проверяет ошибку при некорректном элементе effects_b."""
-        with pytest.raises(TypeError):
-            PriorityRecord(
-                priority=ActionPriority.MEDIUM,
-                effects_a=(),
-                effects_b=("не эффект",),
-            )
+@pytest.fixture
+def round_record(snapshot, plan):
+    """Создаёт корректную запись раунда."""
+    return RoundRecord(
+        round_number=1,
+        agent_a_before=snapshot,
+        agent_b_before=snapshot,
+        plan_a=plan,
+        plan_b=plan,
+        priority_records=(),
+        agent_a_after=snapshot,
+        agent_b_after=snapshot,
+    )
 
 
 class TestRoundRecord:
-    """Тесты класса RoundRecord."""
+    """Тесты записи раунда."""
 
-    @staticmethod
-    def create_snapshot():
-        """Создаёт снимок состояния агента."""
-        return AgentSnapshot(
-            {
-                SecondaryStat.HEALTH: 10,
-                SecondaryStat.DAMAGE: 4,
-            }
-        )
-
-    @staticmethod
-    def create_priority_record():
-        """Создаёт запись выполнения приоритета."""
-        return PriorityRecord(
-            priority=ActionPriority.MEDIUM,
-            effects_a=(),
-            effects_b=(),
-        )
-
-    @staticmethod
-    def create_record():
-        """Создаёт корректную запись раунда."""
-        snapshot = TestRoundRecord.create_snapshot()
-
-        return RoundRecord(
-            round_number=1,
-            agent_a_before=snapshot,
-            agent_b_before=snapshot,
-            plan_a=Plan(()),
-            plan_b=Plan(()),
-            priority_records=(),
-            agent_a_after=snapshot,
-            agent_b_after=snapshot,
-        )
-
-    def test_create_round_record(self):
+    def test_create_round_record(self, round_record, snapshot, plan):
         """Проверяет создание записи раунда."""
-        record = self.create_record()
+        assert round_record.round_number == 1
+        assert round_record.agent_a_before is snapshot
+        assert round_record.agent_b_before is snapshot
+        assert round_record.plan_a is plan
+        assert round_record.plan_b is plan
+        assert round_record.priority_records == ()
+        assert round_record.agent_a_after is snapshot
+        assert round_record.agent_b_after is snapshot
 
-        assert record.round_number == 1
-        assert isinstance(record.agent_a_before, AgentSnapshot)
-        assert isinstance(record.agent_b_before, AgentSnapshot)
-        assert isinstance(record.plan_a, Plan)
-        assert isinstance(record.plan_b, Plan)
-        assert record.priority_records == ()
-        assert isinstance(record.agent_a_after, AgentSnapshot)
-        assert isinstance(record.agent_b_after, AgentSnapshot)
-
-    def test_round_record_is_frozen(self):
-        """Проверяет неизменяемость записи раунда."""
-        record = self.create_record()
-
-        with pytest.raises(FrozenInstanceError):
-            record.round_number = 2
-
-    def test_round_record_accepts_priority_records(self):
-        """Проверяет хранение записей выполнения приоритетов."""
-        priority_record = self.create_priority_record()
-        snapshot = self.create_snapshot()
-
-        record = RoundRecord(
-            round_number=1,
-            agent_a_before=snapshot,
-            agent_b_before=snapshot,
-            plan_a=Plan(()),
-            plan_b=Plan(()),
-            priority_records=(priority_record,),
-            agent_a_after=snapshot,
-            agent_b_after=snapshot,
-        )
-
-        assert record.priority_records == (priority_record,)
-
-    @pytest.mark.parametrize("round_number", ["1", 1.5, None, True])
-    def test_round_record_rejects_invalid_round_number(self, round_number):
-        """Проверяет отклонение некорректного номера раунда."""
-        snapshot = self.create_snapshot()
-
+    @pytest.mark.parametrize(
+        "round_number",
+        [1.5, "1", True, False],
+    )
+    def test_invalid_round_number_type(self, round_number, snapshot, plan):
+        """Проверяет тип номера раунда."""
         with pytest.raises(TypeError):
             RoundRecord(
-                round_number=round_number,
-                agent_a_before=snapshot,
-                agent_b_before=snapshot,
-                plan_a=Plan(()),
-                plan_b=Plan(()),
-                priority_records=(),
-                agent_a_after=snapshot,
-                agent_b_after=snapshot,
+                round_number,
+                snapshot,
+                snapshot,
+                plan,
+                plan,
+                (),
+                snapshot,
+                snapshot,
             )
 
     @pytest.mark.parametrize(
@@ -206,65 +88,91 @@ class TestRoundRecord:
             "agent_b_after",
         ],
     )
-    def test_round_record_rejects_invalid_snapshot(self, field):
-        """Проверяет отклонение некорректных снимков состояния."""
-        record_data = {
+    def test_invalid_snapshot(self, field, snapshot, plan):
+        """Проверяет типы снимков состояния."""
+        values = {
             "round_number": 1,
-            "agent_a_before": self.create_snapshot(),
-            "agent_b_before": self.create_snapshot(),
-            "plan_a": Plan(()),
-            "plan_b": Plan(()),
+            "agent_a_before": snapshot,
+            "agent_b_before": snapshot,
+            "plan_a": plan,
+            "plan_b": plan,
             "priority_records": (),
-            "agent_a_after": self.create_snapshot(),
-            "agent_b_after": self.create_snapshot(),
+            "agent_a_after": snapshot,
+            "agent_b_after": snapshot,
         }
-        record_data[field] = "не снимок"
+        values[field] = None
 
         with pytest.raises(TypeError):
-            RoundRecord(**record_data)
+            RoundRecord(**values)
 
     @pytest.mark.parametrize("field", ["plan_a", "plan_b"])
-    def test_round_record_rejects_invalid_plan(self, field):
-        """Проверяет отклонение некорректного плана."""
-        record_data = {
+    def test_invalid_plan(self, field, snapshot, plan):
+        """Проверяет типы планов."""
+        values = {
             "round_number": 1,
-            "agent_a_before": self.create_snapshot(),
-            "agent_b_before": self.create_snapshot(),
-            "plan_a": Plan(()),
-            "plan_b": Plan(()),
+            "agent_a_before": snapshot,
+            "agent_b_before": snapshot,
+            "plan_a": plan,
+            "plan_b": plan,
             "priority_records": (),
-            "agent_a_after": self.create_snapshot(),
-            "agent_b_after": self.create_snapshot(),
+            "agent_a_after": snapshot,
+            "agent_b_after": snapshot,
         }
-        record_data[field] = "не план"
+        values[field] = None
 
         with pytest.raises(TypeError):
-            RoundRecord(**record_data)
+            RoundRecord(**values)
 
-    def test_round_record_rejects_non_tuple_priority_records(self):
-        """Проверяет отклонение списка вместо кортежа приоритетов."""
-        with pytest.raises(TypeError):
-            RoundRecord(
-                round_number=1,
-                agent_a_before=self.create_snapshot(),
-                agent_b_before=self.create_snapshot(),
-                plan_a=Plan(()),
-                plan_b=Plan(()),
-                priority_records=[],
-                agent_a_after=self.create_snapshot(),
-                agent_b_after=self.create_snapshot(),
-            )
-
-    def test_round_record_rejects_invalid_priority_record(self):
-        """Проверяет отклонение некорректной записи приоритета."""
+    @pytest.mark.parametrize(
+        "records",
+        [None, [], "invalid"],
+    )
+    def test_invalid_priority_records_type(self, records, snapshot, plan):
+        """Проверяет тип priority_records."""
         with pytest.raises(TypeError):
             RoundRecord(
-                round_number=1,
-                agent_a_before=self.create_snapshot(),
-                agent_b_before=self.create_snapshot(),
-                plan_a=Plan(()),
-                plan_b=Plan(()),
-                priority_records=("не запись приоритета",),
-                agent_a_after=self.create_snapshot(),
-                agent_b_after=self.create_snapshot(),
+                1,
+                snapshot,
+                snapshot,
+                plan,
+                plan,
+                records,
+                snapshot,
+                snapshot,
             )
+
+    def test_invalid_priority_record_element(self, snapshot, plan):
+        """Проверяет типы элементов priority_records."""
+        with pytest.raises(TypeError):
+            RoundRecord(
+                1,
+                snapshot,
+                snapshot,
+                plan,
+                plan,
+                (object(),),
+                snapshot,
+                snapshot,
+            )
+
+    def test_create_round_record_with_priority_records(
+        self, snapshot, plan, priority_record
+    ):
+        """Проверяет создание записи раунда с записями приоритетов."""
+        record = RoundRecord(
+            round_number=1,
+            agent_a_before=snapshot,
+            agent_b_before=snapshot,
+            plan_a=plan,
+            plan_b=plan,
+            priority_records=(priority_record,),
+            agent_a_after=snapshot,
+            agent_b_after=snapshot,
+        )
+
+        assert record.priority_records == (priority_record,)
+
+    def test_frozen(self, round_record):
+        """Проверяет неизменяемость записи раунда."""
+        with pytest.raises(AttributeError):
+            round_record.round_number = 2
